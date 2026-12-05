@@ -1,5 +1,5 @@
 import { auth, currentUser, createClerkClient } from "@clerk/nextjs/server";
-import { LIFETIME_PRO_EMAIL } from "./tiers";
+import { LIFETIME_PRO_EMAIL, resolvePlan, type PlanSource } from "./tiers";
 import { lookupWhopMembership } from "./whop-membership";
 
 /**
@@ -20,6 +20,8 @@ export interface Entitlement {
     userId: string | null;
     email: string | null;
     isPro: boolean;
+    /** Where Pro comes from: lifetime (founder), paid (Clerk flag), or free. */
+    plan: PlanSource;
 }
 
 /**
@@ -32,20 +34,14 @@ export interface Entitlement {
 export async function getEntitlement(): Promise<Entitlement> {
     const { userId } = await auth();
     if (!userId) {
-        return { userId: null, email: null, isPro: false };
+        return { userId: null, email: null, isPro: false, plan: "free" };
     }
 
     const user = await currentUser();
     const email = user?.primaryEmailAddress?.emailAddress ?? null;
+    const { isPro, source } = resolvePlan({ email, publicMetadata: user?.publicMetadata });
 
-    if (email === LIFETIME_PRO_EMAIL) {
-        return { userId, email, isPro: true };
-    }
-
-    const meta = user?.publicMetadata;
-    const isPro = meta?.isPro === true || meta?.isPro === "true";
-
-    return { userId, email, isPro };
+    return { userId, email, isPro, plan: source };
 }
 
 /**
@@ -96,7 +92,7 @@ export async function getEntitlementWithSync(): Promise<Entitlement> {
         }
     }
 
-    return { userId, email, isPro };
+    return { userId, email, isPro, plan: isPro ? "paid" : "free" };
 }
 
 /** Standard 402 body for a free user hitting a Pro-only route. */

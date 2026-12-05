@@ -29,6 +29,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { analyzeResume } from "@/lib/ats/ats-score";
+import { PlanCard } from "@/components/dashboard/plan-card";
 
 export default function DashboardPage() {
   const { resume, savedResumes, savedCoverLetters, createNewResume } = useResumeStore();
@@ -139,6 +140,9 @@ export default function DashboardPage() {
       />
 
       <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8 max-w-7xl">
+        {/* Which plan the user is on, and free-tier usage this month */}
+        <PlanCard />
+
         {/* Metrics Grid */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Total Resumes */}

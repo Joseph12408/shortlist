@@ -35,6 +35,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { createClerkClient } from "@clerk/backend";
 import { lookupWhopMembership } from "../lib/whop-membership";
+import { LIFETIME_PRO_EMAIL } from "../lib/tiers";
 
 function envVar(name: string): string | undefined {
     if (process.env[name]) return process.env[name];
@@ -49,7 +50,6 @@ function envVar(name: string): string | undefined {
 
 const CLERK_SECRET_KEY = envVar("CLERK_SECRET_KEY");
 const WHOP_API_KEY = envVar("WHOP_API_KEY");
-const LIFETIME_PRO_EMAIL = "josephnjuma793@gmail.com";
 const APPLY = process.argv.includes("--apply");
 
 /**

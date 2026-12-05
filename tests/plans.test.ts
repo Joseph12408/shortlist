@@ -22,8 +22,7 @@ function check(name: string, cond: () => boolean) {
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
 }
 
-// Loose handle so this file still runs (and reports FAIL) before the helpers exist.
-const t = tiers as any;
+const t = tiers;
 const FOUNDER = tiers.LIFETIME_PRO_EMAIL;
 const ROOT = path.join(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -65,8 +64,8 @@ check('plan labels', () =>
 );
 
 // --- 3. What each plan unlocks ---
-const PRO_ONLY = ['ai_generation', 'ai_cover_letter', 'docx_export', 'premium_templates', 'watermark_free_export'];
-const FREE_OK = ['ats_score', 'job_scan', 'pdf_export', 'manual_build', 'resume_upload'];
+const PRO_ONLY: tiers.Feature[] = ['ai_generation', 'ai_cover_letter', 'docx_export', 'premium_templates', 'watermark_free_export'];
+const FREE_OK: tiers.Feature[] = ['ats_score', 'job_scan', 'pdf_export', 'manual_build', 'resume_upload'];
 check('Free is denied every Pro-only feature', () => PRO_ONLY.every((f) => t.canUseFeature(f, false) === false));
 check('Free can use the free features', () => FREE_OK.every((f) => t.canUseFeature(f, true) && t.canUseFeature(f, false)));
 check('Pro can use everything', () => [...PRO_ONLY, ...FREE_OK].every((f) => t.canUseFeature(f, true) === true));
@@ -131,7 +130,7 @@ check('/api/download-cover-letter returns pro_required before rendering', () =>
     guardsBefore('app/api/download-cover-letter/route.ts', /if \(!isPro\)[\s\S]{0,80}PRO_REQUIRED_RESPONSE/, /await generateCoverLetterPDF\(/)
 );
 check('/api/parse checks the free upload cap before calling Gemini', () =>
-    guardsBefore('app/api/parse/route.ts', /upload_limit_reached/, /generateContentWithFallback\(/)
+    guardsBefore('app/api/parse/route.ts', /if \(!quota\.allowed\)[\s\S]{0,80}(uploadLimitResponse|upload_limit_reached)/, /generateContentWithFallback\(/)
 );
 
 console.log(failures === 0 ? '\nAll plan checks passed.' : `\n${failures} check(s) failed.`);

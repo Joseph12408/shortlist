@@ -5,6 +5,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { User, GraduationCap, Briefcase, Code, FolderGit2, Loader2 } from "lucide-react";
 import { useResumeStore } from "@/lib/store/useResumeStore";
 import { toast } from "@/lib/toast";
+import { handleUploadLimit } from "@/lib/upload-limit-client";
+import { useRouter } from "next/navigation";
 import { ProfileForm } from "./forms/profile-form";
 import { EducationForm } from "./forms/education-form";
 import { ExperienceForm } from "./forms/experience-form";
@@ -207,6 +209,7 @@ export function ResumeForm() {
 function ReferenceResumeDropzone() {
     const { referenceResume, setReferenceResume } = useResumeStore();
     const [isParsing, setIsParsing] = React.useState(false);
+    const router = useRouter();
 
     const onDrop = React.useCallback(async (acceptedFiles: File[]) => {
         const file = acceptedFiles[0];
@@ -236,9 +239,13 @@ function ReferenceResumeDropzone() {
                 body: JSON.stringify({ text: fullText })
             });
             const data = await res.json();
+            if (handleUploadLimit(res, data, () => router.push('/pricing'))) return;
 
             if (data.success && data.resume) {
                 setReferenceResume(data.resume);
+            } else {
+                // data.error is already a user-safe message from the API route.
+                toast.error(data.error || "Something went wrong reading that resume. Please try again.");
             }
         } catch (err) {
             console.error(err);
@@ -246,7 +253,7 @@ function ReferenceResumeDropzone() {
         } finally {
             setIsParsing(false);
         }
-    }, [setReferenceResume]);
+    }, [setReferenceResume, router]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
