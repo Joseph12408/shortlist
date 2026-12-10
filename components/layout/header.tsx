@@ -7,25 +7,21 @@ import { Menu, Sparkles, UserCircle, Crown, LayoutDashboard, FileText, BarChart3
 import { SignInButton, SignUpButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs'
 import { useState } from "react";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
-import { planLabel } from "@/lib/tiers";
 
 /**
- * Shows which plan the signed-in user is on. Pro users see a Pro badge
- * ("Pro · Lifetime" for the founder account); free users see Upgrade.
+ * Pro users see a small "Pro" tag next to their account; free users see
+ * Upgrade. Nothing else about the plan is shown: limits are on the pricing
+ * page, and free users are told only when they hit one.
  */
 function PlanBadge() {
-    const { isPro, plan } = useFeatureAccess();
+    const { isPro } = useFeatureAccess();
 
     if (isPro) {
         return (
-            <Link
-                href="/dashboard"
-                title="Your plan"
-                className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700"
-            >
-                <Crown className="w-3.5 h-3.5" />
-                {planLabel(plan)}
-            </Link>
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                <Crown className="w-3 h-3" />
+                Pro
+            </span>
         );
     }
 
@@ -44,15 +40,15 @@ function PlanBadge() {
     );
 }
 
-/** Mobile menu row: plan for Pro users, Upgrade for free users. */
+/** Mobile menu row: "Pro" tag for Pro users, Upgrade for free users. */
 function MobilePlanRow({ onNavigate }: { onNavigate: () => void }) {
-    const { isPro, plan } = useFeatureAccess();
+    const { isPro } = useFeatureAccess();
 
     if (isPro) {
         return (
             <div className="flex items-center justify-center gap-2 min-h-11 rounded-lg border border-amber-500/40 bg-amber-50 text-sm font-semibold text-amber-700">
                 <Crown className="w-4 h-4" />
-                {planLabel(plan)}
+                Pro
             </div>
         );
     }

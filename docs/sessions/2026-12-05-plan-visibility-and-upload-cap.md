@@ -58,3 +58,22 @@ was on the dev Clerk instance, and Joseph.
 - The free tier still needs a live test from a second email account.
 - The Whop webhook is still on the v2 payload format. If it stops being
   delivered, cancellations won't remove Pro.
+
+## Follow-up (2026-12-10): simpler presentation, founder Pro in Clerk
+
+Joseph didn't want a plan name or usage counters on screen. Now:
+
+- Free users see Upgrade buttons and locks on Pro features (unchanged). Limits
+  are written on the pricing page from the `lib/tiers.ts` constants, and the
+  only notice is the toast when the monthly analysis limit is hit.
+- Pro users (paid or founder) see a small plain "Pro" tag in the header. No
+  "Lifetime" wording, no dashboard plan card, no uploads-left counter
+  (`plan-card.tsx` deleted; `uploads` dropped from the store and the
+  subscription check). The server still counts uploads to enforce the cap.
+- The founder account is now also marked `isPro: true` (`proSource:
+  "lifetime"`) in Clerk by `getEntitlementWithSync()` on the next visit
+  (`needsLifetimeStamp` in `lib/tiers.ts`). If a Whop cancellation webhook
+  ever clears it, the next visit restores it. The code rule stays as the
+  safety net.
+- `tests/plans.test.ts` gained 8 checks for this, committed first and failing.
+  All pass now.

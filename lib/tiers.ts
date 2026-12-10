@@ -92,11 +92,16 @@ export function resolvePlan(input: {
     return { isPro: false, source: "free" };
 }
 
-/** How a plan is named in the UI. */
-export function planLabel(source: PlanSource): string {
-    if (source === "lifetime") return "Pro · Lifetime";
-    if (source === "paid") return "Pro";
-    return "Free";
+/**
+ * Should the founder account's Clerk record be marked Pro? True only for the
+ * lifetime account when Clerk does not already say `isPro: true`, so the Pro
+ * status shows in Clerk like any paying user's, not only in code.
+ */
+export function needsLifetimeStamp(
+    source: PlanSource,
+    publicMetadata?: Record<string, unknown> | null
+): boolean {
+    return source === "lifetime" && publicMetadata?.isPro !== true;
 }
 
 // ─── Features ──────────────────────────────────────────────────────────────

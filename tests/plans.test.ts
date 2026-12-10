@@ -27,6 +27,15 @@ const FOUNDER = tiers.LIFETIME_PRO_EMAIL;
 const ROOT = path.join(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
+function listSource(dir: string): string[] {
+    const abs = path.join(ROOT, dir);
+    if (!fs.existsSync(abs)) return [];
+    return fs.readdirSync(abs, { withFileTypes: true }).flatMap((e) => {
+        const rel = path.join(dir, e.name);
+        if (e.isDirectory()) return e.name === 'node_modules' ? [] : listSource(rel);
+        return /\.(ts|tsx|js|mjs)$/.test(e.name) ? [rel] : [];
+    });
+}
 // --- 1. Which plan is a user on? ---
 check('founder email is lifetime Pro', () => {
     const p = t.resolvePlan({ email: FOUNDER, publicMetadata: {} });
@@ -56,11 +65,41 @@ check('an email that only contains the founder email is Free', () =>
     t.resolvePlan({ email: 'x' + FOUNDER, publicMetadata: {} }).source === 'free'
 );
 
-// --- 2. What the UI shows ---
-check('plan labels', () =>
-    t.planLabel('lifetime') === 'Pro · Lifetime' &&
-    t.planLabel('paid') === 'Pro' &&
-    t.planLabel('free') === 'Free'
+// --- 2. What the UI shows: "Pro" or "Upgrade", nothing more ---
+// Limits belong on the pricing page; users are told only when they hit one.
+const uiFiles = ['app', 'components'].flatMap(listSource);
+const showsLifetime = uiFiles.filter((f) => /Lifetime/.test(read(f)));
+check(`no screen shows a "Lifetime" plan name (found in: ${showsLifetime.join(', ') || 'none'})`, () =>
+    showsLifetime.length === 0
+);
+const screens = uiFiles.filter((f) => !f.startsWith(path.join('app', 'api')));
+const showsUploadCount = screens.filter(
+    (f) => f !== path.join('components', 'landing', 'pricing.tsx') && read(f).includes('FREE_MONTHLY_UPLOADS')
+);
+check(`no screen shows an uploads-left counter (found in: ${showsUploadCount.join(', ') || 'none'})`, () =>
+    showsUploadCount.length === 0 && !/uploads\s*:/.test(read('lib/store/useSubscriptionStore.ts'))
+);
+check('no plan card on the dashboard', () => !fs.existsSync(path.join(ROOT, 'components/dashboard/plan-card.tsx')));
+check('header shows a plain "Pro" tag, not a plan label', () => {
+    const src = read('components/layout/header.tsx');
+    return !/planLabel/.test(src) && />\s*Pro\s*</.test(src);
+});
+check('pricing page lists the free limits from lib/tiers.ts', () => {
+    const src = read('components/landing/pricing.tsx');
+    return ['FREE_MONTHLY_UPLOADS', 'FREE_MONTHLY_JOB_SCANS', 'FREE_MONTHLY_EXPORTS'].every((c) => src.includes(c));
+});
+
+// --- 2b. The founder is marked Pro in Clerk too ---
+check('lifetime without the Clerk flag needs stamping', () =>
+    t.needsLifetimeStamp('lifetime', {}) === true &&
+    t.needsLifetimeStamp('lifetime', { isPro: false }) === true &&
+    t.needsLifetimeStamp('lifetime', undefined) === true
+);
+check('lifetime already flagged in Clerk is left alone', () =>
+    t.needsLifetimeStamp('lifetime', { isPro: true }) === false
+);
+check('paid and free users are never stamped by the lifetime rule', () =>
+    t.needsLifetimeStamp('paid', {}) === false && t.needsLifetimeStamp('free', {}) === false
 );
 
 // --- 3. What each plan unlocks ---
@@ -97,15 +136,6 @@ check('missing or corrupt stored value counts as 0 used', () =>
 );
 
 // --- 5. The founder email is defined once ---
-function listSource(dir: string): string[] {
-    const abs = path.join(ROOT, dir);
-    if (!fs.existsSync(abs)) return [];
-    return fs.readdirSync(abs, { withFileTypes: true }).flatMap((e) => {
-        const rel = path.join(dir, e.name);
-        if (e.isDirectory()) return e.name === 'node_modules' ? [] : listSource(rel);
-        return /\.(ts|tsx|js|mjs)$/.test(e.name) ? [rel] : [];
-    });
-}
 const withFounderEmail = ['app', 'lib', 'components', 'hooks', 'scripts']
     .flatMap(listSource)
     .filter((f) => read(f).includes(FOUNDER));

@@ -7,7 +7,13 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { WhopCheckoutEmbed } from '@whop/checkout/react';
 import { useUser } from '@clerk/nextjs';
-import { WHOP_PLAN_MONTHLY, WHOP_PLAN_YEARLY } from '@/lib/tiers';
+import {
+    WHOP_PLAN_MONTHLY,
+    WHOP_PLAN_YEARLY,
+    FREE_MONTHLY_UPLOADS,
+    FREE_MONTHLY_JOB_SCANS,
+    FREE_MONTHLY_EXPORTS,
+} from '@/lib/tiers';
 
 export function Pricing() {
     const { user } = useUser();
@@ -55,11 +61,19 @@ export function Pricing() {
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
+                                    <span>{FREE_MONTHLY_UPLOADS} resume analyses per month</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check className="h-4 w-4 text-primary" />
                                     <span>Manual resume building</span>
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
-                                    <span>Limited Job Description Scans</span>
+                                    <span>{FREE_MONTHLY_JOB_SCANS} job description scans per month</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check className="h-4 w-4 text-primary" />
+                                    <span>{FREE_MONTHLY_EXPORTS} watermarked PDF exports per month</span>
                                 </li>
                             </ul>
                         </CardContent>
@@ -85,6 +99,10 @@ export function Pricing() {
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
                                     <span>Full ATS Optimization & Suggestions</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check className="h-4 w-4 text-primary" />
+                                    <span>Unlimited resume analyses</span>
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
@@ -121,6 +139,10 @@ export function Pricing() {
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
                                     <span>Full ATS Optimization & Suggestions</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check className="h-4 w-4 text-primary" />
+                                    <span>Unlimited resume analyses</span>
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <Check className="h-4 w-4 text-primary" />
