@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 export default function CheckoutSuccessPage() {
+    useEffect(() => {
+        track("checkout_completed");
+    }, []);
+
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 p-6">
             <div className="max-w-md w-full text-center space-y-8">

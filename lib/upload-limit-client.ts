@@ -1,4 +1,5 @@
 import { toast } from "@/lib/toast";
+import { track } from "@/lib/analytics";
 
 /**
  * Shared client handling for a /api/parse response, used by every place a
@@ -15,6 +16,7 @@ export function handleUploadLimit(
     goToPricing: () => void
 ): boolean {
     if (res.status === 402 && data?.error === "upload_limit_reached") {
+        track("upload_limit_hit");
         toast.error(
             data.message ||
                 "You've used this month's free resume analyses. Upgrade to Pro for unlimited analyses."
