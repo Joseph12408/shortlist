@@ -43,7 +43,7 @@ export async function recordUpload(userId: string, isPro: boolean): Promise<void
 export function uploadLimitResponse(quota: UploadQuota) {
     return {
         error: "upload_limit_reached",
-        message: `Free plan includes ${quota.limit} resume uploads per month. Upgrade to Pro for unlimited uploads.`,
+        message: `You've used your ${quota.limit} free resume analyses this month. Upgrade to Pro for unlimited analyses.`,
         used: quota.used,
         limit: quota.limit,
     } as const;

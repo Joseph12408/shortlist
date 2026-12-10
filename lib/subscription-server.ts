@@ -1,5 +1,5 @@
 import { auth, currentUser, createClerkClient } from "@clerk/nextjs/server";
-import { LIFETIME_PRO_EMAIL, resolvePlan, type PlanSource } from "./tiers";
+import { LIFETIME_PRO_EMAIL, resolvePlan, needsLifetimeStamp, type PlanSource } from "./tiers";
 import { lookupWhopMembership } from "./whop-membership";
 
 /**
@@ -54,6 +54,28 @@ export async function getEntitlement(): Promise<Entitlement> {
  */
 export async function getEntitlementWithSync(): Promise<Entitlement> {
     const fast = await getEntitlement();
+
+    // The founder account is Pro in code; also mark it Pro in Clerk so its
+    // status is visible there like any paying user's. If a Whop cancellation
+    // webhook ever flips it to false, the next visit puts it back.
+    if (fast.userId && fast.plan === "lifetime") {
+        try {
+            const user = await currentUser();
+            if (needsLifetimeStamp(fast.plan, user?.publicMetadata)) {
+                await clerk.users.updateUserMetadata(fast.userId, {
+                    publicMetadata: {
+                        ...user?.publicMetadata,
+                        isPro: true,
+                        proSource: "lifetime",
+                    },
+                });
+                console.log(`[ENTITLEMENT] Marked lifetime account Pro in Clerk: ${fast.userId}`);
+            }
+        } catch (e) {
+            console.error("[ENTITLEMENT] Failed to mark lifetime account Pro in Clerk:", e);
+        }
+    }
+
     if (!fast.userId || !fast.email || fast.isPro) {
         return fast;
     }
