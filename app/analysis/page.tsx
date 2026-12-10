@@ -22,6 +22,7 @@ import { AnalysisResults } from "@/components/analysis/analysis-results";
 import { ResumeAnalysisCard, scoreTone } from "@/components/analysis/resume-analysis-card";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { analyzeResume } from "@/lib/ats/ats-score";
+import { track } from "@/lib/analytics";
 
 /** Circular score gauge used in the KPI row. */
 function ScoreRing({ value }: { value: number }) {
@@ -154,6 +155,7 @@ export default function AnalysisPage() {
                 setHasRecorded(false);
                 setIsAnalyzed(true);
                 incrementReviewCount();
+                track("resume_analyzed", { from: "analysis" });
             } else {
                 toast.error(data.error || "Something went wrong reading your resume. Please try again.");
             }
@@ -211,6 +213,7 @@ export default function AnalysisPage() {
         useResumeStore.getState().setResume(r);
         useResumeStore.getState().setViewMode("resume");
         if (!isPro) {
+            track("upgrade_clicked", { from: "optimize_saved" });
             router.push("/pricing");
             return;
         }
@@ -220,6 +223,7 @@ export default function AnalysisPage() {
     const handleOptimizeCurrent = () => {
         useResumeStore.getState().setViewMode("resume");
         if (!isPro) {
+            track("upgrade_clicked", { from: "optimize" });
             router.push("/pricing");
             return;
         }

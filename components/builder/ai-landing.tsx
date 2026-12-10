@@ -12,6 +12,7 @@ import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { toast } from "@/lib/toast";
 import { handleUploadLimit } from "@/lib/upload-limit-client";
 import { useRouter } from "next/navigation";
+import { track } from "@/lib/analytics";
 
 interface AILandingProps {
     onComplete: () => void;
@@ -81,6 +82,7 @@ export function AILanding({ onComplete }: AILandingProps) {
                     ...data.resume,
                     id: data.resume.id || "draft"
                 });
+                track("resume_analyzed", { from: "builder" });
                 onComplete();
             } else {
                 // data.error is already a user-safe message from the API route.
