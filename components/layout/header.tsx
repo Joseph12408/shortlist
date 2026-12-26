@@ -6,12 +6,24 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Sparkles, UserCircle, Crown, LayoutDashboard, FileText, BarChart3, Settings } from "lucide-react";
 import { SignInButton, SignUpButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs'
 import { useState } from "react";
-import { useSubscriptionStore } from "@/lib/store/useSubscriptionStore";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 
-function UpgradeButton() {
-    const { isPro } = useSubscriptionStore();
+/**
+ * Pro users see a small "Pro" tag next to their account; free users see
+ * Upgrade. Nothing else about the plan is shown: limits are on the pricing
+ * page, and free users are told only when they hit one.
+ */
+function PlanBadge() {
+    const { isPro } = useFeatureAccess();
 
-    if (isPro) return null;
+    if (isPro) {
+        return (
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                <Crown className="w-3 h-3" />
+                Pro
+            </span>
+        );
+    }
 
     return (
         <Button
@@ -23,6 +35,29 @@ function UpgradeButton() {
             <Link href="/pricing">
                 <Crown className="w-4 h-4" />
                 Upgrade
+            </Link>
+        </Button>
+    );
+}
+
+/** Mobile menu row: "Pro" tag for Pro users, Upgrade for free users. */
+function MobilePlanRow({ onNavigate }: { onNavigate: () => void }) {
+    const { isPro } = useFeatureAccess();
+
+    if (isPro) {
+        return (
+            <div className="flex items-center justify-center gap-2 min-h-11 rounded-lg border border-amber-500/40 bg-amber-50 text-sm font-semibold text-amber-700">
+                <Crown className="w-4 h-4" />
+                Pro
+            </div>
+        );
+    }
+
+    return (
+        <Button asChild variant="outline" className="w-full gap-2 justify-center">
+            <Link href="/pricing" onClick={onNavigate}>
+                <Crown className="w-4 h-4 text-amber-500" />
+                Upgrade to Pro
             </Link>
         </Button>
     );
@@ -74,7 +109,7 @@ export function Header() {
 
                     <div className="flex items-center gap-4 ml-2">
                         <SignedIn>
-                            <UpgradeButton />
+                            <PlanBadge />
                         </SignedIn>
                         <SignedOut>
                             <SignInButton mode="modal" forceRedirectUrl="/dashboard">
@@ -172,12 +207,7 @@ function MobileNav() {
                             </SignUpButton>
                         </SignedOut>
                         <SignedIn>
-                            <Button asChild variant="outline" className="w-full gap-2 justify-center">
-                                <Link href="/pricing" onClick={close}>
-                                    <Crown className="w-4 h-4 text-amber-500" />
-                                    Upgrade to Pro
-                                </Link>
-                            </Button>
+                            <MobilePlanRow onNavigate={close} />
                             <div className="flex items-center gap-3 pt-2">
                                 <UserButton afterSignOutUrl="/" />
                                 <span className="text-sm font-medium">Account</span>

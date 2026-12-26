@@ -17,6 +17,7 @@ import { useResumeStore } from "@/lib/store/useResumeStore";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { toast } from "@/lib/toast";
+import { handleUploadLimit } from "@/lib/upload-limit-client";
 import { AnalysisResults } from "@/components/analysis/analysis-results";
 import { ResumeAnalysisCard, scoreTone } from "@/components/analysis/resume-analysis-card";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
@@ -146,6 +147,7 @@ export default function AnalysisPage() {
                 body: JSON.stringify({ text }),
             });
             const data = await res.json();
+            if (handleUploadLimit(res, data, () => router.push("/pricing"))) return;
 
             if (data.success && data.resume) {
                 setResume({ ...data.resume, title: file.name });

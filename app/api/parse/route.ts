@@ -3,6 +3,7 @@ import { generateContentWithFallback } from '@/lib/gemini';
 import { getLimiter, COST } from '@/lib/arcjet';
 import { parseResumeSchema, safeParseBody } from '@/lib/validations';
 import { getEntitlement } from '@/lib/subscription-server';
+import { getUploadQuota, recordUpload, uploadLimitResponse } from '@/lib/upload-quota';
 
 // Gemini call over the uploaded document.
 export const maxDuration = 60;
@@ -10,14 +11,20 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
     try {
-        // Parsing an upload is a free feature; entitlement is read only to
-        // pick the right rate-limit bucket.
+        // Parsing an upload is a free feature, capped per month for free users
+        // (FREE_MONTHLY_UPLOADS). Pro is unlimited.
         const { userId, isPro } = await getEntitlement();
         if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
         const decision = await getLimiter(isPro).protect(request, { userId, requested: COST.parse });
         if (decision.isDenied()) {
             return NextResponse.json({ error: 'Too Many Requests', reason: decision.reason }, { status: 429 });
+        }
+
+        // Free monthly upload cap, checked before any Gemini call.
+        const quota = await getUploadQuota(userId, isPro);
+        if (!quota.allowed) {
+            return NextResponse.json(uploadLimitResponse(quota), { status: 402 });
         }
 
         // Safe body parsing (rejects oversized / malformed payloads)
@@ -118,6 +125,14 @@ ${text}
             parsedResume = parsedResume.Resume;
         } else if (parsedResume.resume) {
             parsedResume = parsedResume.resume;
+        }
+
+        // Count the upload only once it succeeded. A failure to record is
+        // logged, never shown to the user: they already got their result.
+        try {
+            await recordUpload(userId, isPro);
+        } catch (e) {
+            console.error('[UPLOAD QUOTA] Failed to record upload:', e);
         }
 
         return NextResponse.json({

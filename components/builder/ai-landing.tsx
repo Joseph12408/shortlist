@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { useResumeStore } from "@/lib/store/useResumeStore";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { toast } from "@/lib/toast";
+import { handleUploadLimit } from "@/lib/upload-limit-client";
+import { useRouter } from "next/navigation";
 
 interface AILandingProps {
     onComplete: () => void;
@@ -20,6 +22,7 @@ export function AILanding({ onComplete }: AILandingProps) {
     const [scratchMode, setScratchMode] = useState(false);
     const { setResume, updateProfile, resetBuilderSession } = useResumeStore();
     const { isPro } = useFeatureAccess();
+    const router = useRouter();
 
     // --- File Upload Logic ---
     // --- File Upload Logic ---
@@ -70,6 +73,7 @@ export function AILanding({ onComplete }: AILandingProps) {
                 body: JSON.stringify({ text })
             });
             const data = await res.json();
+            if (handleUploadLimit(res, data, () => router.push('/pricing'))) return;
 
             if (data.success && data.resume) {
                 resetBuilderSession();
@@ -91,7 +95,7 @@ export function AILanding({ onComplete }: AILandingProps) {
         } finally {
             setIsParsing(false);
         }
-    }, [setResume, onComplete]);
+    }, [setResume, onComplete, router]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
