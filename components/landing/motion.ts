@@ -19,6 +19,12 @@ export const cssCurve = (c: Curve) => `cubic-bezier(${c.join(",")})`;
 export const textIn: Transition = { duration: 0.95, ease: SETTLE };
 export const textOut: Transition = { duration: 0.5, ease: MELT };
 
+/** The sheet of paper arriving with the first section, and leaving back to the hero. */
+export const paperIn: Transition = { duration: 1.1, ease: SETTLE, delay: 0.18 };
+export const paperOut: Transition = { duration: 0.5, ease: MELT };
+/** Seconds the first section's cards hold back so the paper can settle first. */
+export const PAPER_SETTLE = 0.6;
+
 /** Floating glass cards. */
 export const cardIn = (delay: number): Transition => ({
     y: { type: "spring", visualDuration: 0.65, bounce: 0.22, delay },
@@ -34,9 +40,10 @@ export const FILL_SECONDS = 1.2;
 export const scanSpring: Transition = { type: "spring", visualDuration: 0.95, bounce: 0.42, delay: 0.35 };
 export const scanBack: Transition = { duration: 0.9, ease: MELT };
 
-/** Cover letter. */
+/** Cover letter. When it starts is --letter-delay in landing.css. */
 export const WORD_GAP = 0.034;
-export const LETTER_DELAY = 0.75;
+/** On phones the job post shows on the blank page this long, then makes way for the letter. */
+export const JOB_POST_STAY = 2.6;
 
 /** Sections easing in the first time they are reached. */
 export const reveal: Transition = { duration: 1.1, ease: SETTLE };

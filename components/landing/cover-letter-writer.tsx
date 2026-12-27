@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { LETTER_DELAY, WORD_GAP } from "./motion";
+import { JOB_POST_STAY, WORD_GAP } from "./motion";
 import { letter, strongResume } from "./sample-data";
 import { CardLabel, GlassCard, PaperLayer, useStage } from "./scroll-stage";
 
@@ -37,7 +37,7 @@ export function LetterSheet() {
             <div
                 data-writing={writing}
                 className="letter h-full px-[9cqw] py-[8cqw] font-serif text-[3.05cqw] leading-[1.55] text-slate-800 lg:text-[2.6cqw]"
-                style={{ "--word-gap": `${WORD_GAP}s`, "--letter-delay": `${LETTER_DELAY}s` } as CSSProperties}
+                style={{ "--word-gap": `${WORD_GAP}s` } as CSSProperties}
             >
                 <div className="text-center">
                     <p className="text-[2.1em] font-bold uppercase leading-tight tracking-widest text-slate-900">{words(profile.fullName)}</p>
@@ -67,24 +67,16 @@ export function LetterSheet() {
 export function LetterCards() {
     return (
         <>
+            <GlassCard delay={0.12} className="bottom-[5%] left-0 hidden w-[12.25rem] lg:block">
+                <JobPost />
+            </GlassCard>
+            {/* On phones it takes the middle of the blank page, then makes way for the letter. */}
             <GlassCard
-                delay={0.12}
-                className="inset-x-0 bottom-3 mx-auto w-[min(94%,19rem)] lg:inset-x-auto lg:bottom-[5%] lg:left-0 lg:w-[12.25rem]"
+                delay={0.35}
+                stay={JOB_POST_STAY}
+                className="left-1/2 top-1/2 w-[min(88%,19rem)] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden lg:hidden"
             >
-                <CardLabel>
-                    {letter.job.title}, {letter.job.company}
-                </CardLabel>
-                <p className="mt-2 text-xs leading-[1.7] text-white/90">
-                    {letter.job.text.map((part) =>
-                        part.key ? (
-                            <mark key={part.text} className="rounded bg-[#5b7cff]/45 box-decoration-clone px-1 py-px text-white">
-                                {part.text}
-                            </mark>
-                        ) : (
-                            part.text
-                        )
-                    )}
-                </p>
+                <JobPost />
             </GlassCard>
 
             <GlassCard className="right-0 top-[21%] hidden w-[11.25rem] lg:block">
@@ -98,6 +90,27 @@ export function LetterCards() {
                     ))}
                 </ul>
             </GlassCard>
+        </>
+    );
+}
+
+function JobPost() {
+    return (
+        <>
+            <CardLabel>
+                {letter.job.title}, {letter.job.company}
+            </CardLabel>
+            <p className="mt-2 text-xs leading-[1.7] text-white/90">
+                {letter.job.text.map((part) =>
+                    part.key ? (
+                        <mark key={part.text} className="rounded bg-[#5b7cff]/45 box-decoration-clone px-1 py-px text-white">
+                            {part.text}
+                        </mark>
+                    ) : (
+                        part.text
+                    )
+                )}
+            </p>
         </>
     );
 }

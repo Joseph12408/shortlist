@@ -31,6 +31,15 @@
 
 /* Cover letter: words surface one after another, each still arriving as the
    next begins. --i is the word's place in the letter. */
+.letter {
+  /* Phones: after the job post has cleared the page (JOB_POST_STAY in motion.ts). */
+  --letter-delay: 2.9s;
+}
+@media (min-width: 1024px) {
+  .letter {
+    --letter-delay: 0.75s;
+  }
+}
 .letter [data-word] {
   display: inline-block;
   opacity: 0;

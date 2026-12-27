@@ -3,7 +3,7 @@
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, type MotionValue, type Transition } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { MELT, cardIn, cardOut, textIn, textOut } from "./motion";
+import { MELT, PAPER_SETTLE, cardIn, cardOut, paperIn, paperOut, textIn, textOut } from "./motion";
 import { Paper } from "./resume-paper";
 
 type Phase = "before" | "active" | "after";
@@ -11,7 +11,9 @@ type Phase = "before" | "active" | "after";
 interface Stage {
     /** Which section is showing. */
     active: number;
-    /** False until the section has pinned, so nothing plays off screen. */
+    /** The section is coming into view: its text and paper ease in. */
+    entered: boolean;
+    /** The paper has settled and most of the section shows: cards and scores may play. */
     started: boolean;
     /** The reader is about to scroll past the last section. */
     leaving: boolean;
@@ -104,13 +106,30 @@ export function ScrollStage({ steps, paper }: { steps: StageStep[]; paper: React
 function PinnedStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) {
     const ref = useRef<HTMLElement>(null);
     const [active, setActive] = useState(0);
-    const [started, setStarted] = useState(false);
+    const [entered, setEntered] = useState(false);
+    const [settled, setSettled] = useState(false);
+    const [near, setNear] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+    // 0 when the section's top edge reaches the bottom of the screen, 1 at the top.
+    const { scrollYProgress: arrival } = useScroll({ target: ref, offset: ["start end", "start start"] });
+
+    useMotionValueEvent(arrival, "change", (q) => {
+        setEntered(q > 0.43);
+        setNear(q > 0.68);
+    });
+    useEffect(() => {
+        if (!entered) return;
+        const timer = window.setTimeout(() => setSettled(true), PAPER_SETTLE * 1000);
+        return () => {
+            window.clearTimeout(timer);
+            setSettled(false);
+        };
+    }, [entered]);
+    const started = entered && settled && near;
 
     useMotionValueEvent(scrollYProgress, "change", (p) => {
         setActive(Math.min(steps.length - 1, Math.max(0, Math.floor(p * steps.length))));
-        setStarted(p > 0.004);
         setLeaving(p > 0.99);
     });
 
@@ -132,7 +151,7 @@ function PinnedStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode })
                 />
             ))}
             <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
-                <StageContext.Provider value={{ active, started, leaving, still: false }}>
+                <StageContext.Provider value={{ active, entered, started, leaving, still: false }}>
                     <StageLayout steps={steps} paper={paper} />
                 </StageContext.Provider>
             </div>
@@ -146,7 +165,7 @@ function StillStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) 
         <section aria-label="How Shortlist works" className="border-t bg-background">
             {steps.map((step, i) => (
                 <div key={step.id} id={step.id} className="h-[44rem] scroll-mt-16 lg:h-[40rem]">
-                    <StageContext.Provider value={{ active: i, started: true, leaving: false, still: true }}>
+                    <StageContext.Provider value={{ active: i, entered: true, started: true, leaving: false, still: true }}>
                         <StageLayout steps={steps} paper={paper} only={i} />
                     </StageContext.Provider>
                 </div>
@@ -156,7 +175,7 @@ function StillStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) 
 }
 
 function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactNode; only?: number }) {
-    const { active } = useStage();
+    const { active, entered, still } = useStage();
     return (
         <div className="mx-auto flex h-full max-w-[1280px] flex-col gap-5 px-5 pb-6 pt-8 sm:px-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-20 lg:py-8">
             {/* All the texts share one cell, so the tallest sets the height and the
@@ -166,7 +185,7 @@ function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactN
                     <StepText
                         key={step.id}
                         step={step}
-                        phase={i === active ? "active" : i > active ? "before" : "after"}
+                        phase={!entered ? "before" : i === active ? "active" : i > active ? "before" : "after"}
                         gone={only !== undefined && only !== i}
                     />
                 ))}
@@ -174,7 +193,15 @@ function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactN
             {/* A size container, so the paper can fit both the width and the height. */}
             <div className="relative min-h-0 flex-1 [container-type:size] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
                 <div className="relative flex h-full items-center justify-center">
-                    <Paper>{paper}</Paper>
+                    <motion.div
+                        className="flex h-full w-full items-center justify-center"
+                        initial={false}
+                        onUpdate={noBlink}
+                        animate={place(entered ? "active" : "before", 56)}
+                        transition={still ? { duration: 0 } : entered ? paperIn : paperOut}
+                    >
+                        <Paper>{paper}</Paper>
+                    </motion.div>
                     {steps.map((step, i) => (only === undefined || only === i) && <CardStep key={step.id} index={i}>{step.cards}</CardStep>)}
                 </div>
             </div>
@@ -230,18 +257,34 @@ function CardStep({ index, children }: { index: number; children: ReactNode }) {
  */
 export function GlassCard({
     delay = 0,
+    stay,
     className,
     children,
 }: {
     /** Seconds to wait behind the first card. */
     delay?: number;
+    /** Leave again after this many seconds, instead of staying for the whole step. */
+    stay?: number;
     className?: string;
     children: ReactNode;
 }) {
     const index = useContext(CardStepContext);
     const { active, started, leaving, still } = useStage();
-    const phase: Phase =
+    const here: Phase =
         !started || index > active ? "before" : index < active || (leaving && !still) ? "after" : "active";
+
+    const [done, setDone] = useState(false);
+    const showing = here === "active";
+    useEffect(() => {
+        if (!stay || !showing) return;
+        const timer = window.setTimeout(() => setDone(true), stay * 1000);
+        return () => {
+            window.clearTimeout(timer);
+            setDone(false);
+        };
+    }, [stay, showing]);
+
+    const phase: Phase = showing && done ? "after" : here;
     const entering = phase === "active";
 
     return (
