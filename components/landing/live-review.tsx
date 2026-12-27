@@ -44,9 +44,9 @@ export function ReviewCards({ score }: { score: SampleScore }) {
                                     transition: still ? "none" : `opacity 0.7s ${cssCurve(MELT)} ${delay}s, transform 0.9s ${cssCurve(SETTLE)} ${delay}s`,
                                 }}
                             >
-                                <span className="mt-[0.3rem] size-1.5 shrink-0 rounded-full bg-red-500" />
-                                <span className="text-[0.6875rem] leading-snug text-white/90">
-                                    <b className="block text-xs font-semibold text-white">{f.title}</b>
+                                <span className="mt-[0.3rem] size-1.5 shrink-0 rounded-full bg-primary" />
+                                <span className="text-[0.6875rem] leading-snug text-slate-600">
+                                    <b className="block text-xs font-semibold text-slate-900">{f.title}</b>
                                     {f.text}
                                 </span>
                             </li>
@@ -60,7 +60,7 @@ export function ReviewCards({ score }: { score: SampleScore }) {
                     <ScoreGauge value={overall} className="size-[4.75rem] lg:size-24" />
                     <p className="text-sm font-medium">Room to improve</p>
                 </div>
-                <div className="mt-3 space-y-2 border-t border-white/20 pt-3 lg:space-y-2.5">
+                <div className="mt-3 space-y-2 border-t border-slate-900/10 pt-3 lg:space-y-2.5">
                     {score.categories.map((c, i) => (
                         <CategoryBar key={c.name} category={c} index={i} on={on} />
                     ))}

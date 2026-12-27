@@ -32,15 +32,15 @@ export function Hero() {
 
                     <div className="flex flex-col md:flex-row items-center justify-center gap-8 text-sm text-muted-foreground mb-12 px-4">
                         <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
                             <span>ATS-Friendly Templates</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
                             <span>Job Description Matching</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
                             <span>Real-time Scoring</span>
                         </div>
                     </div>

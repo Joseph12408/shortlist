@@ -84,7 +84,7 @@ export function LetterCards() {
                 <ul className="mt-2 space-y-1.5 text-xs leading-snug">
                     {letter.facts.map((fact) => (
                         <li key={fact} className="flex gap-2">
-                            <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#8fa5ff]" />
+                            <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
                             {fact}
                         </li>
                     ))}
@@ -100,10 +100,10 @@ function JobPost() {
             <CardLabel>
                 {letter.job.title}, {letter.job.company}
             </CardLabel>
-            <p className="mt-2 text-xs leading-[1.7] text-white/90">
+            <p className="mt-2 text-xs leading-[1.7] text-slate-700">
                 {letter.job.text.map((part) =>
                     part.key ? (
-                        <mark key={part.text} className="rounded bg-[#5b7cff]/45 box-decoration-clone px-1 py-px text-white">
+                        <mark key={part.text} className="rounded bg-primary/15 box-decoration-clone px-1 py-px font-medium text-primary">
                             {part.text}
                         </mark>
                     ) : (

@@ -31,8 +31,8 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
                                     second={on}
                                     delay={delay}
                                     className="shrink-0"
-                                    first={<Dot className="bg-red-500" icon={X} />}
-                                    last={<Dot className="bg-green-500" icon={Check} />}
+                                    first={<Dot className="bg-slate-400" icon={X} />}
+                                    last={<Dot className="bg-primary" icon={Check} />}
                                 />
                                 <Melt second={on} delay={delay + 0.05} first={fix.before} last={fix.after} />
                             </li>
@@ -45,7 +45,7 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
                 <ScoreGauge value={score} className="size-[4.75rem] lg:size-24" />
                 <div>
                     <p className="text-sm font-medium">Resume score</p>
-                    <p className="mt-0.5 text-xs text-white/85">Up from {weak.overall}</p>
+                    <p className="mt-0.5 text-xs text-slate-600">Up from {weak.overall}</p>
                 </div>
             </GlassCard>
         </>

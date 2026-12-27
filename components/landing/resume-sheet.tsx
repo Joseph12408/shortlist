@@ -4,6 +4,7 @@ import { motion, useMotionTemplate, useTransform } from "framer-motion";
 import { FINDINGS } from "./live-review";
 import { MELT, cssCurve, scanBack, scanSpring } from "./motion";
 import { ResumePage } from "./resume-paper";
+import { ACCENT } from "./score-parts";
 import { strongResume, weakResume } from "./sample-data";
 import { PaperLayer, useGlide, useStage } from "./scroll-stage";
 
@@ -36,7 +37,7 @@ export function ResumeSheet() {
             <span
                 className="box-decoration-clone rounded-[0.2em] bg-no-repeat"
                 style={{
-                    backgroundImage: "linear-gradient(#ffd3d9, #ffd3d9)",
+                    backgroundImage: `linear-gradient(${ACCENT.wash}, ${ACCENT.wash})`,
                     backgroundSize: marked ? "100% 100%" : "0% 100%",
                     transition: still ? "none" : `background-size 0.9s ${cssCurve(MELT)} ${marked ? 0.6 + index * 0.28 : 0}s`,
                 }}

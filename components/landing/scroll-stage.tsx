@@ -252,8 +252,8 @@ function CardStep({ index, children }: { index: number; children: ReactNode }) {
 }
 
 /**
- * See-through dark glass floating over the paper: what is behind it shows
- * through softly blurred. Settles in with its step and drifts out after it.
+ * See-through white glass floating over the paper: what is behind it shows
+ * through softly blurred. The outline and shadow keep its edge on a white page. Settles in with its step and drifts out after it.
  */
 export function GlassCard({
     delay = 0,
@@ -290,8 +290,8 @@ export function GlassCard({
     return (
         <motion.div
             className={cn(
-                "absolute z-20 rounded-[10px] border border-white/20 bg-[#0a0f22]/[0.72] bg-[linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0)_32%)] p-3.5 text-white",
-                "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_40px_-16px_rgba(10,14,35,0.5)] backdrop-blur-[3px] backdrop-saturate-150",
+                "absolute z-20 rounded-[10px] border border-white/80 bg-white/[0.5] bg-[linear-gradient(155deg,rgba(255,255,255,0.5),rgba(255,255,255,0)_50%)] p-3.5 text-slate-900",
+                "shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(40,52,110,0.12),0_2px_6px_rgba(40,52,110,0.08),0_20px_44px_-14px_rgba(40,52,110,0.34)] backdrop-blur-[4px] backdrop-saturate-150",
                 !entering && "pointer-events-none",
                 className
             )}
@@ -306,7 +306,7 @@ export function GlassCard({
 }
 
 export function CardLabel({ children }: { children: ReactNode }) {
-    return <p className="text-[0.6875rem] font-medium text-white/85">{children}</p>;
+    return <p className="text-[0.6875rem] font-medium text-slate-600">{children}</p>;
 }
 
 /** Something on the paper that fades with the step instead of being swapped. */

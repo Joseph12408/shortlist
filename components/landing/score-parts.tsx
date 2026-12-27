@@ -11,11 +11,17 @@ export interface SampleScore {
     categories: { name: string; score: number; maxScore: number }[];
 }
 
-/** Same bands as the analysis page: green from 80%, amber from 50%, red below. */
-const RED = "#ef4444";
-const AMBER = "#f59e0b";
-const GREEN = "#10b981";
-const scoreColor = (ratio: number) => (ratio >= 0.8 ? GREEN : ratio >= 0.5 ? AMBER : RED);
+/**
+ * The home page's one accent, for scores, bars, dots and highlights. The app's
+ * analysis page keeps its red, amber and green, where they tell people what to fix.
+ */
+export const ACCENT = {
+    solid: "var(--primary)",
+    /** Unfilled part of a ring or bar. */
+    track: "color-mix(in oklab, var(--primary) 16%, transparent)",
+    /** Behind highlighted words. */
+    wash: "color-mix(in oklab, var(--primary) 15%, white)",
+};
 
 /** Follows a motion value as a whole number. Re-renders only when it changes. */
 export function useWhole(value: MotionValue<number>) {
@@ -24,22 +30,21 @@ export function useWhole(value: MotionValue<number>) {
     return whole;
 }
 
-/** The analysis page's gauge. Colour blends across the bands instead of switching. */
+/** The analysis page's gauge, in the home page's accent. */
 export function ScoreGauge({ value, className }: { value: MotionValue<number>; className?: string }) {
     const score = useWhole(value);
     const length = useTransform(value, (v) => Math.max(0.001, v / 100));
-    const color = useTransform(value, [42, 52, 74, 82], [RED, AMBER, AMBER, GREEN]);
     const ring = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831";
 
     return (
         <div className={cn("relative flex size-24 shrink-0 items-center justify-center", className)}>
             <svg className="size-full" viewBox="0 0 36 36" aria-hidden>
-                <path d={ring} fill="none" stroke="white" strokeOpacity="0.22" strokeWidth="3" />
-                <motion.path d={ring} fill="none" strokeLinecap="round" strokeWidth="3" style={{ pathLength: length, stroke: color }} />
+                <path d={ring} fill="none" stroke={ACCENT.track} strokeWidth="3" />
+                <motion.path d={ring} fill="none" stroke={ACCENT.solid} strokeLinecap="round" strokeWidth="3" style={{ pathLength: length }} />
             </svg>
             <div className="absolute flex flex-col items-center">
                 <span className="font-heading text-2xl font-bold leading-none tabular-nums">{score}</span>
-                <span className="mt-0.5 text-[0.6875rem] text-white/85">/100</span>
+                <span className="mt-0.5 text-[0.6875rem] text-slate-600">/100</span>
             </div>
         </div>
     );
@@ -55,14 +60,14 @@ export function CategoryBar({ category, index, on }: { category: SampleScore["ca
         <div>
             <div className="mb-1 flex justify-between gap-2 text-xs leading-tight">
                 <span className="font-medium">{name}</span>
-                <span className="tabular-nums text-white/85">
+                <span className="tabular-nums text-slate-600">
                     {points}/{maxScore}
                 </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: ACCENT.track }}>
                 <motion.div
                     className="h-full w-full origin-left rounded-full"
-                    style={{ scaleX: width, backgroundColor: scoreColor(score / maxScore) }}
+                    style={{ scaleX: width, backgroundColor: ACCENT.solid }}
                 />
             </div>
         </div>
