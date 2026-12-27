@@ -10,6 +10,7 @@ const FIXES = [
     { before: "No numbers in any bullet", after: "Results have real numbers" },
     { before: "“Responsible for” wording", after: "Bullets open with action" },
     { before: "Four vague skills", after: "Ten skills, grouped" },
+    { before: "One-line summary", after: "Summary shows impact" },
 ];
 
 export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: SampleScore }) {
@@ -21,7 +22,7 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
         <>
             {/* Opposite corners at every size. On phones they are placed from the paper's
                 own edge (see Paper), so they overhang it by the same amount on each side. */}
-            <GlassCard delay={0.12} className="bottom-[7%] left-[calc(50%-min(42cqw,37cqh)-1.375rem)] w-[11.75rem] lg:bottom-[6%] lg:left-0 lg:w-[13.5rem]">
+            <GlassCard delay={0.12} className="bottom-[4%] left-[calc(50%-min(42cqw,37cqh)-1.375rem)] w-[11.75rem] lg:bottom-[6%] lg:left-0 lg:w-[13.5rem]">
                 <CardLabel>What changed</CardLabel>
                 <ul className="mt-2 space-y-1.5 text-[0.6875rem] leading-snug lg:mt-2.5 lg:space-y-2.5 lg:text-xs">
                     {FIXES.map((fix, i) => {
@@ -43,7 +44,7 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
                 </ul>
             </GlassCard>
 
-            <GlassCard className="right-[calc(50%-min(42cqw,37cqh)-1.375rem)] top-[10%] flex w-[6.75rem] flex-col items-center gap-1.5 text-center lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:gap-2.5 lg:p-4">
+            <GlassCard className="right-[calc(50%-min(42cqw,37cqh)-1.375rem)] top-[6%] flex w-[6.75rem] flex-col items-center gap-1.5 text-center lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:gap-2.5 lg:p-4">
                 <ScoreGauge value={score} className="size-14 lg:size-24" />
                 <div>
                     <p className="whitespace-nowrap text-[0.8125rem] font-medium lg:text-sm">Resume score</p>

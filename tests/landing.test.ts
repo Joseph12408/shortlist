@@ -25,6 +25,7 @@ check('five categories that add up to 100', categories.length === 5 && categorie
 const problems = weak.feedback.filter((f) => f.type !== 'success').map((f) => f.message).join('\n');
 check('grader reports the missing numbers the page points at', /quantified/i.test(problems));
 check('grader reports the weak wording the page points at', /Responsible for/.test(problems));
+check('grader reports the short summary the page points at', /Summary is too short/i.test(problems));
 check('grader reports the thin skills section the page points at', /Skills section/i.test(problems));
 
 const resumeText = JSON.stringify(strongResume);
