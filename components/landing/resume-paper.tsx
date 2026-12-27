@@ -4,15 +4,14 @@ import type { ReactNode } from "react";
 
 /**
  * A sheet of paper that fits its display. Text is sized from the sheet's width,
- * so it scales like a real page. On phones the page is cropped at the bottom
- * instead of shrunk, to keep the text readable.
+ * so it scales like a real page.
  */
 export function Paper({ className, children }: { className?: string; children: ReactNode }) {
     return (
         <div
             className={cn(
-                "relative h-full w-[min(100cqw,30rem)] overflow-hidden rounded-md bg-white text-[#1b2030] shadow-[0_30px_60px_-28px_rgba(20,28,70,0.45)] ring-1 ring-black/[0.08] [container-type:inline-size]",
-                "lg:h-auto lg:w-[min(25rem,63cqw,77cqh)] lg:aspect-[8.5/11]",
+                "relative aspect-[8.5/11.4] w-[min(84cqw,74cqh)] overflow-hidden rounded-md bg-white text-[#1b2030] shadow-[0_30px_60px_-28px_rgba(20,28,70,0.45)] ring-1 ring-black/[0.08] [container-type:inline-size]",
+                "lg:w-[min(25rem,63cqw,77cqh)] lg:aspect-[8.5/11]",
                 className
             )}
         >
@@ -42,9 +41,9 @@ export function ResumePage({
     const show = (text: string) => mark?.(text) ?? text;
 
     return (
-        <div className={cn("h-full bg-white px-[7cqw] py-[6.5cqw] text-[3.05cqw] leading-[1.42] lg:text-[2.32cqw]", className)}>
+        <div className={cn("h-full bg-white px-[7cqw] py-[6.5cqw] text-[2.5cqw] leading-[1.42] lg:text-[2.32cqw]", className)}>
             <p className="text-center font-heading text-[2.3em] font-bold leading-tight">{profile.fullName}</p>
-            <p className="mt-[0.4em] text-center text-[0.86em] text-[#525a70]">{contact.join("  |  ")}</p>
+            <p className="mt-[0.4em] whitespace-nowrap text-center text-[0.8em] lg:text-[0.86em] text-[#525a70]">{contact.join("  |  ")}</p>
             <Heading>Summary</Heading>
             <p>{show(profile.summary)}</p>
             <Heading>Experience</Heading>

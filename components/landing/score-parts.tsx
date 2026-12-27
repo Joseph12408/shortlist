@@ -43,8 +43,8 @@ export function ScoreGauge({ value, className }: { value: MotionValue<number>; c
                 <motion.path d={ring} fill="none" stroke={ACCENT.solid} strokeLinecap="round" strokeWidth="3" style={{ pathLength: length }} />
             </svg>
             <div className="absolute flex flex-col items-center">
-                <span className="font-heading text-2xl font-bold leading-none tabular-nums">{score}</span>
-                <span className="mt-0.5 text-[0.6875rem] text-slate-600">/100</span>
+                <span className="font-heading text-[1.0625rem] font-bold leading-none lg:text-2xl tabular-nums">{score}</span>
+                <span className="text-[0.5625rem] text-slate-600 lg:mt-0.5 lg:text-[0.6875rem]">/100</span>
             </div>
         </div>
     );
@@ -58,13 +58,13 @@ export function CategoryBar({ category, index, on }: { category: SampleScore["ca
 
     return (
         <div>
-            <div className="mb-1 flex justify-between gap-2 text-xs leading-tight">
+            <div className="mb-0.5 flex justify-between gap-2 text-[0.6875rem] leading-tight lg:mb-1 lg:text-xs">
                 <span className="font-medium">{name}</span>
                 <span className="tabular-nums text-slate-600">
                     {points}/{maxScore}
                 </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: ACCENT.track }}>
+            <div className="h-1 lg:h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: ACCENT.track }}>
                 <motion.div
                     className="h-full w-full origin-left rounded-full"
                     style={{ scaleX: width, backgroundColor: ACCENT.solid }}

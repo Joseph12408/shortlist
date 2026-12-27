@@ -41,11 +41,11 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
                 </ul>
             </GlassCard>
 
-            <GlassCard className="left-1/2 top-1/2 flex w-[13.5rem] -translate-x-1/2 -translate-y-1/2 items-center gap-3.5 lg:left-auto lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:translate-x-0 lg:translate-y-0 lg:flex-col lg:gap-2.5 lg:p-4 lg:text-center">
-                <ScoreGauge value={score} className="size-[4.75rem] lg:size-24" />
+            <GlassCard className="left-1/2 top-1/2 flex w-[11.25rem] -translate-x-1/2 -translate-y-1/2 items-center gap-3 lg:left-auto lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:translate-x-0 lg:translate-y-0 lg:flex-col lg:gap-2.5 lg:p-4 lg:text-center">
+                <ScoreGauge value={score} className="size-14 lg:size-24" />
                 <div>
-                    <p className="text-sm font-medium">Resume score</p>
-                    <p className="mt-0.5 text-xs text-slate-600">Up from {weak.overall}</p>
+                    <p className="whitespace-nowrap text-[0.8125rem] font-medium lg:text-sm">Resume score</p>
+                    <p className="mt-0.5 text-[0.6875rem] text-slate-600 lg:text-xs">Up from {weak.overall}</p>
                 </div>
             </GlassCard>
         </>

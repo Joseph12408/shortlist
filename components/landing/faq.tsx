@@ -44,13 +44,13 @@ export function Faq() {
     const id = useId();
 
     return (
-        <section id="faq" className="scroll-mt-16 border-t px-5 py-20 sm:px-8 md:py-28 lg:px-10">
-            <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-12">
+        <section id="faq" className="scroll-mt-16 border-t px-5 py-14 sm:px-8 md:py-28 lg:px-10">
+            <div className="mx-auto grid max-w-[1120px] gap-6 md:gap-10 lg:grid-cols-12">
                 <Reveal className="lg:col-span-5">
-                    <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
+                    <h2 className="font-heading text-[1.625rem] font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Questions, answered
                     </h2>
-                    <p className="mt-5 max-w-sm text-lg text-muted-foreground">
+                    <p className="mt-2.5 max-w-sm text-[0.9375rem] md:mt-5 md:text-lg text-muted-foreground">
                         Still stuck?{" "}
                         <Link href="/contact" className="font-medium text-primary underline-offset-4 hover:underline">
                             Send us a message
@@ -70,13 +70,13 @@ export function Faq() {
                                         aria-expanded={isOpen}
                                         aria-controls={`${id}-a${i}`}
                                         onClick={() => setOpen(isOpen ? null : i)}
-                                        className="flex min-h-16 w-full items-center justify-between gap-6 rounded py-4 text-left text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                        className="flex min-h-13 w-full items-center justify-between gap-5 rounded py-3.5 text-left text-[0.9375rem] md:min-h-16 md:py-4 md:text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                     >
                                         {faq.q}
                                         <Plus
                                             aria-hidden
                                             className={cn(
-                                                "h-5 w-5 shrink-0 text-primary transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                                                "h-4 w-4 shrink-0 text-primary md:h-5 md:w-5 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                                                 isOpen && "rotate-45"
                                             )}
                                         />
@@ -93,8 +93,8 @@ export function Faq() {
                                         isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                                     )}
                                 >
-                                    <p className="overflow-hidden text-muted-foreground">
-                                        <span className="block max-w-prose pb-6 leading-relaxed">{faq.a}</span>
+                                    <p className="overflow-hidden text-sm text-muted-foreground md:text-base">
+                                        <span className="block max-w-prose pb-5 leading-relaxed">{faq.a}</span>
                                     </p>
                                 </div>
                             </div>

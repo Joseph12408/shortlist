@@ -47,10 +47,10 @@ const PRO_LIST = [
 
 function PlanList({ items }: { items: string[] }) {
     return (
-        <ul className="mt-7 flex-1 space-y-3 text-[0.9375rem]">
+        <ul className="mt-5 flex-1 space-y-2.5 text-sm md:mt-7 md:space-y-3 md:text-[0.9375rem]">
             {items.map((item) => (
-                <li key={item} className="flex gap-3">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <li key={item} className="flex gap-2.5 md:gap-3">
+                    <Check className="mt-0.5 md:mt-1 h-4 w-4 shrink-0 text-primary" />
                     <span>{item}</span>
                 </li>
             ))}
@@ -87,13 +87,13 @@ export function Pricing() {
         };
     }, [checkoutPlan]);
     return (
-        <section id="pricing" className="home-soft scroll-mt-16 border-t px-5 py-20 sm:px-6 md:py-28">
+        <section id="pricing" className="home-soft scroll-mt-16 border-t px-5 py-14 sm:px-6 md:py-28">
             <div className="mx-auto max-w-4xl">
                 <Reveal className="mx-auto max-w-2xl text-center">
-                    <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
+                    <h2 className="font-heading text-[1.625rem] font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Simple, honest pricing
                     </h2>
-                    <p className="mt-5 text-lg text-muted-foreground">
+                    <p className="mt-3 text-[0.9375rem] text-muted-foreground md:mt-5 md:text-lg">
                         Start for free, upgrade when you&apos;re ready to get serious.
                     </p>
                 </Reveal>
@@ -102,7 +102,7 @@ export function Pricing() {
                 <div
                     role="group"
                     aria-label="Billing period"
-                    className="mx-auto mt-10 flex w-fit rounded-full border bg-white p-1 shadow-sm"
+                    className="mx-auto mt-6 flex w-fit md:mt-10 rounded-full border bg-white p-1 shadow-sm"
                 >
                     {(["monthly", "annual"] as const).map((option) => {
                         const selected = billing === option;
@@ -113,7 +113,7 @@ export function Pricing() {
                                 aria-pressed={selected}
                                 onClick={() => setBilling(option)}
                                 className={cn(
-                                    "relative flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                                    "relative flex min-h-10 items-center gap-2 rounded-full px-4 text-[0.8125rem] md:min-h-11 md:px-5 md:text-sm font-semibold transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                                     selected ? "text-white" : "text-muted-foreground hover:text-foreground"
                                 )}
                             >
@@ -128,7 +128,7 @@ export function Pricing() {
                                 {option === "annual" && (
                                     <span
                                         className={cn(
-                                            "relative rounded-full px-2 py-0.5 text-xs font-semibold transition-colors duration-500",
+                                            "relative rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold transition-colors duration-500",
                                             selected ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
                                         )}
                                     >
@@ -142,32 +142,32 @@ export function Pricing() {
 
                 </Reveal>
 
-                <Reveal delay={0.2} className="mt-12 grid gap-6 md:grid-cols-2">
-                    <div className="flex flex-col rounded-2xl border bg-white p-7 md:p-8">
-                        <h3 className="font-heading text-2xl font-bold">Free</h3>
-                        <p className="mt-1 text-muted-foreground">Check where your resume stands.</p>
-                        <p className="mt-6 flex items-baseline gap-1.5">
-                            <span className="font-heading text-5xl font-bold tracking-tight">$0</span>
+                <Reveal delay={0.2} className="mt-7 grid gap-4 md:mt-12 md:grid-cols-2 md:gap-6">
+                    <div className="flex flex-col rounded-2xl border bg-white p-5 md:p-8">
+                        <h3 className="font-heading text-xl font-bold md:text-2xl">Free</h3>
+                        <p className="mt-1 text-sm text-muted-foreground md:text-base">Check where your resume stands.</p>
+                        <p className="mt-4 flex items-baseline md:mt-6 gap-1.5">
+                            <span className="font-heading text-[2.25rem] font-bold leading-none md:text-5xl tracking-tight">$0</span>
                             <span className="text-muted-foreground">/mo</span>
                         </p>
-                        <p className="mt-2 text-sm text-muted-foreground">No card required</p>
+                        <p className="mt-2 text-[0.8125rem] text-muted-foreground md:text-sm">No card required</p>
                         <PlanList items={FREE_LIST} />
-                        <Button className="mt-8 h-12 w-full text-base" variant="outline" asChild>
+                        <Button className="mt-6 h-11 w-full text-[0.9375rem] md:mt-8 md:h-12 md:text-base" variant="outline" asChild>
                             <Link href="/builder">Get Started</Link>
                         </Button>
                     </div>
 
-                    <div className="flex flex-col rounded-2xl border border-primary bg-primary/5 p-7 shadow-lg md:p-8">
-                        <h3 className="font-heading text-2xl font-bold text-primary">Pro</h3>
-                        <p className="mt-1 text-muted-foreground">Everything you need while you&apos;re applying.</p>
-                        <p className="mt-6 flex items-baseline gap-1.5" aria-live="polite">
-                            <span className="font-heading text-5xl font-bold tracking-tight tabular-nums">
+                    <div className="flex flex-col rounded-2xl border border-primary bg-primary/5 p-5 shadow-lg md:p-8">
+                        <h3 className="font-heading text-xl font-bold md:text-2xl text-primary">Pro</h3>
+                        <p className="mt-1 text-sm text-muted-foreground md:text-base">Everything you need while you&apos;re applying.</p>
+                        <p className="mt-4 flex items-baseline md:mt-6 gap-1.5" aria-live="polite">
+                            <span className="font-heading text-[2.25rem] font-bold leading-none md:text-5xl tracking-tight tabular-nums">
                                 <RollingPrice price={annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY} />
                                 <span className="sr-only">${annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY}</span>
                             </span>
                             <span className="text-muted-foreground">/mo</span>
                         </p>
-                        <p className="mt-2 text-sm text-muted-foreground">
+                        <p className="mt-2 text-[0.8125rem] text-muted-foreground md:text-sm">
                             <Melt
                                 second={annual}
                                 first={`Billed monthly, or $${PRO_PRICE_YEARLY / 12}/mo billed yearly`}
@@ -176,7 +176,7 @@ export function Pricing() {
                         </p>
                         <PlanList items={PRO_LIST} />
                         <Button
-                            className="mt-8 h-12 w-full text-base"
+                            className="mt-6 h-11 w-full text-[0.9375rem] md:mt-8 md:h-12 md:text-base"
                             onClick={() => setCheckoutPlan(annual ? WHOP_PLAN_YEARLY : WHOP_PLAN_MONTHLY)}
                         >
                             <Melt second={annual} first="Get Pro Monthly" last="Get Pro Annual" className="justify-items-center" />

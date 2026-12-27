@@ -55,12 +55,12 @@ export function ReviewCards({ score }: { score: SampleScore }) {
                 </ul>
             </GlassCard>
 
-            <GlassCard className="inset-x-0 bottom-2 mx-auto w-[min(96%,20rem)] lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[8%] lg:w-[13.25rem] lg:p-4">
-                <div className="flex items-center gap-4 lg:flex-col lg:gap-2">
-                    <ScoreGauge value={overall} className="size-[4.75rem] lg:size-24" />
-                    <p className="text-sm font-medium">Room to improve</p>
+            <GlassCard className="inset-x-0 -bottom-6 mx-auto w-[15rem] sm:w-[18rem] lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[8%] lg:w-[13.25rem] lg:p-4">
+                <div className="flex items-center gap-3 lg:flex-col lg:gap-2">
+                    <ScoreGauge value={overall} className="size-14 lg:size-24" />
+                    <p className="text-[0.8125rem] font-medium lg:text-sm">Room to improve</p>
                 </div>
-                <div className="mt-3 space-y-2 border-t border-slate-900/10 pt-3 lg:space-y-2.5">
+                <div className="mt-2.5 space-y-1.5 border-t border-slate-900/10 pt-2.5 lg:mt-3 lg:space-y-2.5 lg:pt-3">
                     {score.categories.map((c, i) => (
                         <CategoryBar key={c.name} category={c} index={i} on={on} />
                     ))}

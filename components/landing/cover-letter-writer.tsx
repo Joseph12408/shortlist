@@ -36,7 +36,7 @@ export function LetterSheet() {
         <PaperLayer shown={writing}>
             <div
                 data-writing={writing}
-                className="letter h-full px-[9cqw] py-[8cqw] font-serif text-[3.05cqw] leading-[1.55] text-slate-800 lg:text-[2.6cqw]"
+                className="letter h-full px-[9cqw] py-[8cqw] font-serif text-[2.75cqw] leading-[1.55] text-slate-800 lg:text-[2.6cqw]"
                 style={{ "--word-gap": `${WORD_GAP}s` } as CSSProperties}
             >
                 <div className="text-center">
@@ -74,7 +74,7 @@ export function LetterCards() {
             <GlassCard
                 delay={0.35}
                 stay={JOB_POST_STAY}
-                className="left-1/2 top-1/2 w-[min(88%,19rem)] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden lg:hidden"
+                className="left-1/2 top-1/2 w-[14.5rem] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden lg:hidden"
             >
                 <JobPost />
             </GlassCard>
@@ -100,7 +100,7 @@ function JobPost() {
             <CardLabel>
                 {letter.job.title}, {letter.job.company}
             </CardLabel>
-            <p className="mt-2 text-xs leading-[1.7] text-slate-700">
+            <p className="mt-1.5 text-[0.6875rem] leading-[1.7] text-slate-700 lg:mt-2 lg:text-xs">
                 {letter.job.text.map((part) =>
                     part.key ? (
                         <mark key={part.text} className="rounded bg-primary/15 box-decoration-clone px-1 py-px font-medium text-primary">

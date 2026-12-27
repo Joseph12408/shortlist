@@ -177,7 +177,7 @@ function StillStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) 
 function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactNode; only?: number }) {
     const { active, entered, still } = useStage();
     return (
-        <div className="mx-auto flex h-full max-w-[1280px] flex-col gap-5 px-5 pb-6 pt-8 sm:px-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-20 lg:py-8">
+        <div className="mx-auto flex h-full max-w-[1280px] flex-col justify-center gap-6 px-5 pb-10 pt-4 sm:gap-8 sm:px-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-20 lg:py-8">
             {/* All the texts share one cell, so the tallest sets the height and the
                 paper below it on phones stays put. */}
             <div className="grid lg:col-span-5 lg:items-center">
@@ -191,7 +191,7 @@ function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactN
                 ))}
             </div>
             {/* A size container, so the paper can fit both the width and the height. */}
-            <div className="relative min-h-0 flex-1 [container-type:size] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
+            <div className="relative h-[min(56svh,25rem)] shrink-0 [container-type:size] sm:h-[min(60svh,38rem)] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
                 <div className="relative flex h-full items-center justify-center">
                     <motion.div
                         className="flex h-full w-full items-center justify-center"
@@ -224,13 +224,13 @@ function StepText({ step, phase, gone }: { step: StageStep; phase: Phase; gone: 
         <div className={cn("[grid-area:1/1]", phase !== "active" && "pointer-events-none", gone && "invisible")}>
             <motion.h2
                 {...line(0)}
-                className="font-heading text-[1.75rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-4xl lg:text-[clamp(2.375rem,3.5vw,3.125rem)] lg:leading-[1.06]"
+                className="font-heading text-[1.5625rem] font-semibold leading-[1.12] tracking-tight text-balance sm:text-4xl lg:text-[clamp(2.375rem,3.5vw,3.125rem)] lg:leading-[1.06]"
             >
                 {step.title}
             </motion.h2>
             <motion.p
                 {...line(1)}
-                className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground lg:mt-6 lg:text-[1.0625rem] lg:leading-[1.55]"
+                className="mt-2.5 max-w-md text-[0.9375rem] leading-normal sm:leading-relaxed text-muted-foreground lg:mt-6 lg:text-[1.0625rem] lg:leading-[1.55]"
             >
                 {step.text}
             </motion.p>
@@ -290,7 +290,7 @@ export function GlassCard({
     return (
         <motion.div
             className={cn(
-                "absolute z-20 rounded-[10px] border border-white/80 bg-white/[0.5] bg-[linear-gradient(155deg,rgba(255,255,255,0.5),rgba(255,255,255,0)_50%)] p-3.5 text-slate-900",
+                "absolute z-20 rounded-[10px] border border-white/80 bg-white/[0.5] bg-[linear-gradient(155deg,rgba(255,255,255,0.5),rgba(255,255,255,0)_50%)] p-3 text-slate-900 lg:p-3.5",
                 "shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(40,52,110,0.12),0_2px_6px_rgba(40,52,110,0.08),0_20px_44px_-14px_rgba(40,52,110,0.34)] backdrop-blur-[4px] backdrop-saturate-150",
                 !entering && "pointer-events-none",
                 className
@@ -306,7 +306,7 @@ export function GlassCard({
 }
 
 export function CardLabel({ children }: { children: ReactNode }) {
-    return <p className="text-[0.6875rem] font-medium text-slate-600">{children}</p>;
+    return <p className="text-[0.625rem] font-medium text-slate-600 sm:text-[0.6875rem]">{children}</p>;
 }
 
 /** Something on the paper that fades with the step instead of being swapped. */
