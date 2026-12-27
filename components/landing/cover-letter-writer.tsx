@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { JOB_POST_STAY, WORD_GAP } from "./motion";
+import { JOB_POST_GLIDE } from "./motion";
 import { letter, strongResume } from "./sample-data";
 import { CardLabel, GlassCard, PaperLayer, useStage } from "./scroll-stage";
 
@@ -37,7 +37,6 @@ export function LetterSheet() {
             <div
                 data-writing={writing}
                 className="letter h-full px-[9cqw] py-[8cqw] font-serif text-[2.75cqw] leading-[1.55] text-slate-800 lg:text-[2.6cqw]"
-                style={{ "--word-gap": `${WORD_GAP}s` } as CSSProperties}
             >
                 <div className="text-center">
                     <p className="text-[2.1em] font-bold uppercase leading-tight tracking-widest text-slate-900">{words(profile.fullName)}</p>
@@ -70,11 +69,12 @@ export function LetterCards() {
             <GlassCard delay={0.12} className="bottom-[5%] left-0 hidden w-[12.25rem] lg:block">
                 <JobPost />
             </GlassCard>
-            {/* On phones it takes the middle of the blank page, then makes way for the letter. */}
+            {/* On phones it lands in the middle as the writing starts, then glides to
+                the page's bottom edge to stay clear of it. */}
             <GlassCard
-                delay={0.35}
-                stay={JOB_POST_STAY}
-                className="left-1/2 top-1/2 w-[14.5rem] -translate-x-1/2 -translate-y-1/2 motion-reduce:hidden lg:hidden"
+                glideAfter={JOB_POST_GLIDE}
+                glideTo="100%"
+                className="left-1/2 w-[14.5rem] -translate-x-1/2 -translate-y-1/2 lg:hidden"
             >
                 <JobPost />
             </GlassCard>

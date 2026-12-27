@@ -3,7 +3,7 @@
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, type MotionValue, type Transition } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { MELT, PAPER_SETTLE, cardIn, cardOut, paperIn, paperOut, textIn, textOut } from "./motion";
+import { MELT, PAPER_SETTLE, cardIn, cardOut, glide, paperIn, paperOut, textIn, textOut } from "./motion";
 import { Paper } from "./resume-paper";
 
 type Phase = "before" | "active" | "after";
@@ -191,7 +191,7 @@ function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactN
                 ))}
             </div>
             {/* A size container, so the paper can fit both the width and the height. */}
-            <div className="relative h-[min(56svh,25rem)] shrink-0 [container-type:size] sm:h-[min(60svh,38rem)] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
+            <div className="relative h-[min(48svh,25rem)] shrink-0 [container-type:size] sm:h-[min(60svh,38rem)] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
                 <div className="relative flex h-full items-center justify-center">
                     <motion.div
                         className="flex h-full w-full items-center justify-center"
@@ -257,35 +257,38 @@ function CardStep({ index, children }: { index: number; children: ReactNode }) {
  */
 export function GlassCard({
     delay = 0,
-    stay,
+    glideAfter,
+    glideTo,
     className,
     children,
 }: {
     /** Seconds to wait behind the first card. */
     delay?: number;
-    /** Leave again after this many seconds, instead of staying for the whole step. */
-    stay?: number;
+    /** Start in the middle and, after this many seconds, glide until its middle is at `glideTo` from the top. */
+    glideAfter?: number;
+    glideTo?: string;
     className?: string;
     children: ReactNode;
 }) {
     const index = useContext(CardStepContext);
     const { active, started, leaving, still } = useStage();
-    const here: Phase =
+    const phase: Phase =
         !started || index > active ? "before" : index < active || (leaving && !still) ? "after" : "active";
 
-    const [done, setDone] = useState(false);
-    const showing = here === "active";
-    useEffect(() => {
-        if (!stay || !showing) return;
-        const timer = window.setTimeout(() => setDone(true), stay * 1000);
-        return () => {
-            window.clearTimeout(timer);
-            setDone(false);
-        };
-    }, [stay, showing]);
-
-    const phase: Phase = showing && done ? "after" : here;
     const entering = phase === "active";
+
+    const [moved, setMoved] = useState(false);
+    useEffect(() => {
+        if (glideAfter === undefined || phase === "after") return;
+        if (phase === "before") {
+            // Back to the middle once it has faded out, ready for next time.
+            const timer = window.setTimeout(() => setMoved(false), 600);
+            return () => window.clearTimeout(timer);
+        }
+        const timer = window.setTimeout(() => setMoved(true), glideAfter * 1000);
+        return () => window.clearTimeout(timer);
+    }, [glideAfter, phase]);
+    const top = glideTo && { top: moved || still ? glideTo : "50%" };
 
     return (
         <motion.div
@@ -297,8 +300,8 @@ export function GlassCard({
             )}
             initial={false}
             onUpdate={noBlink}
-            animate={{ ...place(phase, 36), scale: entering ? 1 : 0.97 }}
-            transition={still ? { duration: 0 } : entering ? cardIn(0.25 + delay) : { ...cardOut, delay: delay / 2 }}
+            animate={{ ...place(phase, 36), scale: entering ? 1 : 0.97, ...top }}
+            transition={still ? { duration: 0 } : entering ? { ...cardIn(0.25 + delay), top: glide } : { ...cardOut, delay: delay / 2 }}
         >
             {children}
         </motion.div>
