@@ -41,12 +41,12 @@ const PRO_LIST = [
     "Unlimited PDF and DOCX exports, no watermark",
 ];
 
-function PlanList({ items, dark }: { items: string[]; dark?: boolean }) {
+function PlanList({ items }: { items: string[] }) {
     return (
         <ul className="mt-7 flex-1 space-y-3 text-[0.9375rem]">
             {items.map((item) => (
                 <li key={item} className="flex gap-3">
-                    <Check className={cn("mt-1 h-4 w-4 shrink-0", dark ? "text-[#a5b0ff]" : "text-primary")} />
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
                     <span>{item}</span>
                 </li>
             ))}
@@ -75,7 +75,7 @@ export function Pricing() {
         <section id="pricing" className="scroll-mt-16 border-t px-5 py-20 sm:px-6 md:py-28">
             <div className="mx-auto max-w-4xl">
                 <div className="mx-auto max-w-2xl text-center">
-                    <h2 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-[3.5rem]">
+                    <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Simple, honest pricing
                     </h2>
                     <p className="mt-5 text-lg text-muted-foreground">
@@ -139,23 +139,23 @@ export function Pricing() {
                         </Button>
                     </div>
 
-                    <div className="flex flex-col rounded-2xl bg-[#10131f] p-7 text-white shadow-[0_30px_60px_-30px_rgba(30,40,120,0.6)] md:p-8">
-                        <h3 className="font-heading text-2xl font-bold">Pro</h3>
-                        <p className="mt-1 text-white/70">Everything you need while you&apos;re applying.</p>
+                    <div className="flex flex-col rounded-2xl border border-primary bg-primary/5 p-7 shadow-lg md:p-8">
+                        <h3 className="font-heading text-2xl font-bold text-primary">Pro</h3>
+                        <p className="mt-1 text-muted-foreground">Everything you need while you&apos;re applying.</p>
                         <p className="mt-6 flex items-baseline gap-1.5" aria-live="polite">
                             <span className="font-heading text-5xl font-bold tracking-tight tabular-nums">
                                 ${annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY}
                             </span>
-                            <span className="text-white/70">/mo</span>
+                            <span className="text-muted-foreground">/mo</span>
                         </p>
-                        <p className="mt-2 text-sm text-[#b9c1ff]">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             {annual
                                 ? `Billed $${PRO_PRICE_YEARLY} a year`
                                 : `Billed monthly, or $${PRO_PRICE_YEARLY / 12}/mo billed yearly`}
                         </p>
-                        <PlanList items={PRO_LIST} dark />
+                        <PlanList items={PRO_LIST} />
                         <Button
-                            className="mt-8 h-12 w-full bg-white text-base text-[#10131f] hover:bg-white/90"
+                            className="mt-8 h-12 w-full text-base"
                             onClick={() => setCheckoutPlan(annual ? WHOP_PLAN_YEARLY : WHOP_PLAN_MONTHLY)}
                         >
                             {annual ? "Get Pro Annual" : "Get Pro Monthly"}

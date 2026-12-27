@@ -26,7 +26,6 @@ export function ProductTour() {
             steps={[
                 {
                     id: "features",
-                    label: "Optimize",
                     title: "Turn a weak resume into a strong one.",
                     text: "Shortlist rewrites vague bullets into clear results, using what you tell it about your work.",
                     points: [
@@ -34,12 +33,10 @@ export function ProductTour() {
                         "It's told never to invent numbers or skills",
                         "Edit anything before you send it",
                     ],
-                    pro: true,
                     display: <ResumeCompare weak={weak} strong={strong} />,
                 },
                 {
                     id: "how-it-works",
-                    label: "Review",
                     title: "See what's costing you points.",
                     text: "Upload your resume and get a score out of 100 across five areas, with the biggest problems first.",
                     points: [
@@ -50,7 +47,7 @@ export function ProductTour() {
                     display: <LiveReview score={weak} />,
                 },
                 {
-                    label: "Cover letter",
+                    id: "cover-letters",
                     title: "A cover letter written for the job.",
                     text: "Give Shortlist the job post and it drafts a letter from your real experience.",
                     points: [
@@ -58,7 +55,6 @@ export function ProductTour() {
                         "Answers what the job post asks for",
                         "Edit any line, then download it",
                     ],
-                    pro: true,
                     display: <CoverLetterWriter />,
                 },
             ]}

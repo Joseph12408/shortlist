@@ -142,11 +142,11 @@ export const letter = {
         ] as { text: string; key?: boolean }[],
     },
     facts: ["Payments service, 3M requests a day", "API latency down 62%", "11 services moved to Kubernetes"],
+    date: "Monday, January 4, 2027",
     paragraphs: [
         "Dear Tidewell team,",
         "You are looking for someone to own your payments platform. At Harborline I rebuilt the payments service in Python, and it now handles 3 million requests a day with 99.95% uptime.",
         "You also mention API performance. I cut our p95 latency by 62% by adding caching and rewriting 14 slow queries. I moved 11 services to Kubernetes too, which took deploys from 40 minutes to 6.",
         "I would like to bring that same care to Tidewell, and I am happy to walk through any of this work in detail.",
-        "Kind regards,",
     ],
 };

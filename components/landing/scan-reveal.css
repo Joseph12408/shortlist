@@ -1,0 +1,53 @@
+/* Vertical Scan Reveal: a line sweeps left to right, turning the soft draft
+   into the sharp version behind it, and sweeps the same way to revert. */
+.scan {
+  --scan-dur: 1300ms;
+  --scan-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --scan-blur: 1.1px;
+}
+.scan-lo {
+  filter: blur(var(--scan-blur)) contrast(0.85);
+  opacity: 0.75;
+}
+.scan-hi {
+  clip-path: inset(0 100% 0 0);
+}
+.scan[data-on="true"] .scan-hi {
+  clip-path: inset(0);
+}
+.scan-line {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #1c5ffb;
+  box-shadow: 0 0 14px 3px rgba(28, 95, 251, 0.45);
+  opacity: 0;
+}
+.scan[data-run="in"] .scan-hi {
+  animation: scan-clip-in var(--scan-dur) var(--scan-ease);
+}
+.scan[data-run="out"] .scan-hi {
+  animation: scan-clip-out var(--scan-dur) var(--scan-ease);
+}
+.scan[data-run] .scan-line {
+  animation: scan-sweep var(--scan-dur) var(--scan-ease);
+}
+@keyframes scan-clip-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes scan-clip-out {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+@keyframes scan-sweep {
+  0% { left: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan[data-run] .scan-hi { animation-duration: 1ms; }
+  .scan[data-run] .scan-line { animation: none; }
+}

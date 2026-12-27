@@ -1,82 +1,74 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValueEvent, useTransform } from "framer-motion";
+import { useMotionValueEvent, useTransform } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Paper, ResumePage } from "./resume-paper";
 import { strongResume, weakResume } from "./sample-data";
-import { ScoreRing, type SampleScore } from "./score-parts";
-import { CardLabel, GlassCard, useStep } from "./scroll-stage";
+import { ScoreBadge, type SampleScore } from "./score-parts";
+import { CardLabel, GlassCard, usePlay, useStep } from "./scroll-stage";
+import "./scan-reveal.css";
 
-/** The line rests in the middle, then sweeps left until only the optimized side is left. */
-const SWEEP = [0.12, 0.8];
+/** Keep in step with --scan-dur and --scan-ease in scan-reveal.css. */
+const SCAN = { duration: 1.3, ease: [0.65, 0, 0.35, 1] as [number, number, number, number] };
 
+/** `at` is how far across the page the line is when each one turns green. */
 const FIXES = [
-    { at: 0.3, before: "No numbers in any bullet", after: "Results have real numbers" },
-    { at: 0.46, before: "“Responsible for…” wording", after: "Bullets open with action" },
-    { at: 0.62, before: "Four vague skills", after: "Ten skills, grouped" },
+    { at: 0.25, before: "No numbers in any bullet", after: "Results have real numbers" },
+    { at: 0.5, before: "“Responsible for…” wording", after: "Bullets open with action" },
+    { at: 0.75, before: "Four vague skills", after: "Ten skills, grouped" },
 ];
 
-export function ResumeCompare({ weak, strong }: { weak: SampleScore; strong: SampleScore }) {
-    const { progress } = useStep();
-    const line = useTransform(progress, SWEEP, [50, 0]);
-    const clip = useMotionTemplate`inset(0 0 0 ${line}%)`;
-    const left = useMotionTemplate`${line}%`;
-    const lineOpacity = useTransform(progress, [SWEEP[1] - 0.04, SWEEP[1] + 0.04], [1, 0]);
-    const beforeOpacity = useTransform(line, [30, 14], [1, 0]);
-    const score = useTransform(progress, SWEEP, [weak.overall, strong.overall]);
+/** One sweep at a time: a change of mind mid-sweep waits for the line to finish. */
+function useScan(wanted: boolean) {
+    const [scan, setScan] = useState<{ on: boolean; run?: "in" | "out" }>({ on: wanted });
+    if (!scan.run && scan.on !== wanted) setScan({ on: wanted, run: wanted ? "in" : "out" });
+    return { ...scan, finish: () => setScan(({ on }) => ({ on })) };
+}
 
-    const [fixed, setFixed] = useState(() => FIXES.filter((f) => progress.get() >= f.at).length);
-    useMotionValueEvent(progress, "change", (p) => setFixed(FIXES.filter((f) => p >= f.at).length));
+export function ResumeCompare({ weak, strong }: { weak: SampleScore; strong: SampleScore }) {
+    const { on } = useStep();
+    const scan = useScan(on);
+    const line = usePlay({ ...SCAN, rewind: SCAN.duration });
+    const score = useTransform(line, [0, 1], [weak.overall, strong.overall]);
+
+    const count = (at: number) => FIXES.filter((f) => at >= f.at).length;
+    const [fixed, setFixed] = useState(() => count(line.get()));
+    useMotionValueEvent(line, "change", (at) => setFixed(count(at)));
 
     return (
         <div className="relative flex h-full items-center justify-center">
             <Paper>
-                <ResumePage resume={weakResume} className="absolute inset-0 text-[#6a7083]" />
-                <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
-                    <ResumePage resume={strongResume} />
-                </motion.div>
-                <motion.div
-                    aria-hidden
-                    className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary shadow-[0_0_18px_2px_rgba(70,80,220,0.55)]"
-                    style={{ left, opacity: lineOpacity }}
-                >
-                    <span className="absolute left-1/2 top-1/2 flex h-9 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full bg-primary">
-                        <i className="h-3 w-0.5 rounded bg-white/80" />
-                        <i className="h-3 w-0.5 rounded bg-white/80" />
-                    </span>
-                </motion.div>
-                <motion.span
-                    className="absolute left-3 top-3 rounded-full bg-[#e9ebf1] px-2.5 py-1 text-xs font-semibold text-[#4a5166]"
-                    style={{ opacity: beforeOpacity }}
-                >
-                    Before
-                </motion.span>
-                <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white">
-                    Optimized
-                </span>
+                <div className="scan absolute inset-0" data-on={scan.on} data-run={scan.run}>
+                    <ResumePage resume={weakResume} className="scan-lo absolute inset-0" />
+                    <div
+                        className="scan-hi absolute inset-0"
+                        onAnimationEnd={(e) => e.animationName.startsWith("scan-clip") && scan.finish()}
+                    >
+                        <ResumePage resume={strongResume} />
+                    </div>
+                    <span className="scan-line" aria-hidden />
+                </div>
             </Paper>
 
-            <GlassCard from={0.02} className="bottom-[9%] left-0 hidden w-60 lg:block">
+            <GlassCard className="bottom-[6%] left-2 hidden w-[12.5rem] lg:block">
                 <CardLabel>What changed</CardLabel>
-                <ul className="mt-3 space-y-2.5 text-[0.8125rem] leading-snug">
+                <ul className="mt-2.5 space-y-2 text-xs leading-snug">
                     {FIXES.map((fix, i) => {
                         const done = i < fixed;
                         const Icon = done ? Check : X;
                         return (
-                            <li key={fix.at} className="flex gap-2.5">
+                            <li key={fix.at} className="flex gap-2">
                                 <span
                                     className={cn(
-                                        "mt-px flex size-4 shrink-0 items-center justify-center rounded-full transition-colors duration-300",
-                                        done ? "bg-emerald-400 text-[#10131f]" : "bg-rose-400/25 text-rose-300"
+                                        "flex size-4 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200",
+                                        done ? "bg-green-500" : "bg-red-500"
                                     )}
                                 >
-                                    <Icon className="size-3" strokeWidth={3} />
+                                    <Icon className="size-2.5" strokeWidth={3.5} />
                                 </span>
-                                <span className={cn("transition-colors duration-300", done ? "text-white" : "text-white/70")}>
-                                    {done ? fix.after : fix.before}
-                                </span>
+                                {done ? fix.after : fix.before}
                             </li>
                         );
                     })}
@@ -84,16 +76,14 @@ export function ResumeCompare({ weak, strong }: { weak: SampleScore; strong: Sam
             </GlassCard>
 
             <GlassCard
-                from={0.05}
-                className="bottom-3 left-1/2 flex w-[15.5rem] -translate-x-1/2 items-center gap-4 lg:bottom-auto lg:left-auto lg:right-0 lg:top-[24%] lg:block lg:w-40 lg:translate-x-0 lg:text-center"
+                delay={0.06}
+                className="bottom-3 left-1/2 flex w-[12rem] -translate-x-1/2 items-center gap-3.5 lg:bottom-auto lg:left-auto lg:right-5 lg:top-[16%] lg:w-[9.5rem] lg:translate-x-0 lg:flex-col lg:gap-2.5 lg:text-center"
             >
-                <div className="lg:flex lg:justify-center">
-                    <ScoreRing value={score} />
-                </div>
-                <div className="lg:mt-3">
+                <ScoreBadge value={score} target={strong.overall} />
+                <div>
                     <CardLabel>Resume score</CardLabel>
-                    <p className="mt-1 text-sm font-semibold">
-                        {weak.overall} to {strong.overall}
+                    <p className="mt-0.5 text-xs font-semibold">
+                        Up from {weak.overall}
                     </p>
                 </div>
             </GlassCard>

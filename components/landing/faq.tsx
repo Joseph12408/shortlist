@@ -44,9 +44,9 @@ export function Faq() {
 
     return (
         <section id="faq" className="scroll-mt-16 border-t px-5 py-20 sm:px-8 md:py-28 lg:px-10">
-            <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-12">
+            <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-5">
-                    <h2 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-[3.5rem]">
+                    <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Questions, answered
                     </h2>
                     <p className="mt-5 max-w-sm text-lg text-muted-foreground">
