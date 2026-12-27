@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CircuitBackground } from "@/components/ui/circuit-background";
 
 export function Hero() {
@@ -18,7 +18,7 @@ export function Hero() {
                     </h1>
 
                     <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed px-4">
-                        Stop getting rejected by ATS bots. create modern, optimized resumes tailored to specific job descriptions in minutes.
+                        Stop getting rejected by ATS bots. Create modern, optimized resumes tailored to specific job descriptions in minutes.
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 px-4">
@@ -28,21 +28,6 @@ export function Hero() {
                                 <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>
-                    </div>
-
-                    <div className="flex flex-col md:flex-row items-center justify-center gap-8 text-sm text-muted-foreground mb-12 px-4">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
-                            <span>ATS-Friendly Templates</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
-                            <span>Job Description Matching</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
-                            <span>Real-time Scoring</span>
-                        </div>
                     </div>
                 </div>
             </div>

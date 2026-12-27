@@ -63,71 +63,66 @@ function MobilePlanRow({ onNavigate }: { onNavigate: () => void }) {
     );
 }
 
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+    return (
+        <Link href={href} className="whitespace-nowrap text-muted-foreground hover:text-foreground transition-colors">
+            {children}
+        </Link>
+    );
+}
+
 export function Header() {
     return (
         <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="container flex h-16 items-center justify-between">
-                <Link href="/" className="flex items-center space-x-2">
+            {/* Three zones: logo, links centred on the page, account. The row is
+                capped and centred so the logo lines up with the page content. */}
+            <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between px-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
+                <Link href="/" className="flex items-center gap-2 justify-self-start">
                     <img src="/logo.svg" alt="Shortlist Logo" className="h-6 w-6 text-primary" />
                     <span className="font-heading text-xl font-bold tracking-tight text-foreground">
                         Shortlist
                     </span>
                 </Link>
 
-                <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+                <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium">
                     {/* Links shown ONLY when signed OUT */}
                     <SignedOut>
-                        <Link href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Features
-                        </Link>
-                        <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
-                            How it Works
-                        </Link>
-                        <Link href="/#pricing" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Pricing
-                        </Link>
-                        <Link href="/contact" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Contact
-                        </Link>
+                        <NavLink href="/#features">Features</NavLink>
+                        <NavLink href="/#how-it-works">How it Works</NavLink>
+                        <NavLink href="/#pricing">Pricing</NavLink>
+                        <NavLink href="/#faq">FAQ</NavLink>
+                        <NavLink href="/contact">Contact</NavLink>
                     </SignedOut>
 
                     {/* Links shown ONLY when signed IN */}
                     <SignedIn>
-                        <Link href="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Dashboard
-                        </Link>
-                        <Link href="/analysis" className="text-muted-foreground hover:text-foreground transition-colors">
-                            AI Review
-                        </Link>
-                        <Link href="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Pricing
-                        </Link>
-                        <Link href="/contact" className="text-muted-foreground hover:text-foreground transition-colors">
-                            Contact
-                        </Link>
+                        <NavLink href="/dashboard">Dashboard</NavLink>
+                        <NavLink href="/analysis">AI Review</NavLink>
+                        <NavLink href="/pricing">Pricing</NavLink>
+                        <NavLink href="/contact">Contact</NavLink>
                     </SignedIn>
-
-                    <div className="flex items-center gap-4 ml-2">
-                        <SignedIn>
-                            <PlanBadge />
-                        </SignedIn>
-                        <SignedOut>
-                            <SignInButton mode="modal" forceRedirectUrl="/dashboard">
-                                <Button variant="ghost" size="sm">
-                                    Log in
-                                </Button>
-                            </SignInButton>
-                            <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
-                                <Button size="sm">
-                                    Sign up
-                                </Button>
-                            </SignUpButton>
-                        </SignedOut>
-                        <SignedIn>
-                            <UserButton afterSignOutUrl="/" />
-                        </SignedIn>
-                    </div>
                 </nav>
+
+                <div className="hidden md:flex items-center gap-2 justify-self-end">
+                    <SignedOut>
+                        <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+                            <Button variant="ghost" size="sm">
+                                Log in
+                            </Button>
+                        </SignInButton>
+                        <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
+                            <Button size="sm">
+                                Sign up
+                            </Button>
+                        </SignUpButton>
+                    </SignedOut>
+                    <SignedIn>
+                        <PlanBadge />
+                        <span className="ml-2 flex">
+                            <UserButton afterSignOutUrl="/" />
+                        </span>
+                    </SignedIn>
+                </div>
 
                 {/* Mobile Nav */}
                 <MobileNav />
@@ -184,6 +179,7 @@ function MobileNav() {
                             <MobileNavLink href="/#features" onNavigate={close}>Features</MobileNavLink>
                             <MobileNavLink href="/#how-it-works" onNavigate={close}>How it Works</MobileNavLink>
                             <MobileNavLink href="/#pricing" onNavigate={close}>Pricing</MobileNavLink>
+                            <MobileNavLink href="/#faq" onNavigate={close}>FAQ</MobileNavLink>
                             <MobileNavLink href="/contact" onNavigate={close}>Contact</MobileNavLink>
                         </SignedOut>
 

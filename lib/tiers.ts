@@ -181,6 +181,13 @@ export function uploadQuotaDecision(input: {
     return { allowed: used < FREE_MONTHLY_UPLOADS, used, limit: FREE_MONTHLY_UPLOADS, period };
 }
 
+/** Pro prices in US dollars. Whop charges the real amount, so keep these in step with its plans. */
+export const PRO_PRICE_MONTHLY = 15;
+export const PRO_PRICE_YEARLY = 120;
+
+/** What paying yearly saves against twelve monthly payments, as a whole percent. */
+export const YEARLY_SAVING_PERCENT = Math.round((1 - PRO_PRICE_YEARLY / (PRO_PRICE_MONTHLY * 12)) * 100);
+
 /**
  * Whop checkout plan IDs.
  *
