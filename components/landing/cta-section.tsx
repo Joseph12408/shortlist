@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { Reveal } from "./reveal";
 
 export function CTASection() {
     return (
@@ -8,7 +9,7 @@ export function CTASection() {
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
 
-            <div className="container px-6 mx-auto relative z-10 text-center">
+            <Reveal className="container px-6 mx-auto relative z-10 text-center">
                 <h2 className="text-3xl md:text-5xl font-bold font-heading mb-6 tracking-tight">
                     Ready to land your dream job?
                 </h2>
@@ -26,7 +27,7 @@ export function CTASection() {
                 <p className="mt-6 text-sm text-primary-foreground/60">
                     No credit card required · Instant access
                 </p>
-            </div>
+            </Reveal>
         </section>
     );
 }

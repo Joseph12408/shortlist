@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import { Check, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -21,6 +21,10 @@ import {
     PRO_PRICE_YEARLY,
     YEARLY_SAVING_PERCENT,
 } from '@/lib/tiers';
+import { SETTLE } from "./motion";
+import { Melt, Reveal } from "./reveal";
+import { useWhole } from "./score-parts";
+import "./landing.css";
 
 type Billing = "monthly" | "annual";
 
@@ -54,6 +58,17 @@ function PlanList({ items }: { items: string[] }) {
     );
 }
 
+/** Rolls to the new price instead of swapping it. */
+function RollingPrice({ price }: { price: number }) {
+    const value = useMotionValue(price);
+    useEffect(() => {
+        const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const controls = animate(value, price, { duration: instant ? 0 : 0.8, ease: SETTLE });
+        return () => controls.stop();
+    }, [value, price]);
+    return <span aria-hidden>${useWhole(value)}</span>;
+}
+
 export function Pricing() {
     const { user } = useUser();
     const [billing, setBilling] = useState<Billing>("monthly");
@@ -72,17 +87,18 @@ export function Pricing() {
         };
     }, [checkoutPlan]);
     return (
-        <section id="pricing" className="scroll-mt-16 border-t px-5 py-20 sm:px-6 md:py-28">
+        <section id="pricing" className="home-soft scroll-mt-16 border-t px-5 py-20 sm:px-6 md:py-28">
             <div className="mx-auto max-w-4xl">
-                <div className="mx-auto max-w-2xl text-center">
+                <Reveal className="mx-auto max-w-2xl text-center">
                     <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Simple, honest pricing
                     </h2>
                     <p className="mt-5 text-lg text-muted-foreground">
                         Start for free, upgrade when you&apos;re ready to get serious.
                     </p>
-                </div>
+                </Reveal>
 
+                <Reveal delay={0.1}>
                 <div
                     role="group"
                     aria-label="Billing period"
@@ -97,7 +113,7 @@ export function Pricing() {
                                 aria-pressed={selected}
                                 onClick={() => setBilling(option)}
                                 className={cn(
-                                    "relative flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                                    "relative flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                                     selected ? "text-white" : "text-muted-foreground hover:text-foreground"
                                 )}
                             >
@@ -105,14 +121,14 @@ export function Pricing() {
                                     <motion.span
                                         layoutId="billing-pill"
                                         className="absolute inset-0 rounded-full bg-primary"
-                                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                                        transition={{ type: "spring", visualDuration: 0.5, bounce: 0.18 }}
                                     />
                                 )}
                                 <span className="relative">{option === "monthly" ? "Monthly" : "Annual"}</span>
                                 {option === "annual" && (
                                     <span
                                         className={cn(
-                                            "relative rounded-full px-2 py-0.5 text-xs font-semibold transition-colors",
+                                            "relative rounded-full px-2 py-0.5 text-xs font-semibold transition-colors duration-500",
                                             selected ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
                                         )}
                                     >
@@ -124,7 +140,9 @@ export function Pricing() {
                     })}
                 </div>
 
-                <div className="mt-12 grid gap-6 md:grid-cols-2">
+                </Reveal>
+
+                <Reveal delay={0.2} className="mt-12 grid gap-6 md:grid-cols-2">
                     <div className="flex flex-col rounded-2xl border bg-white p-7 md:p-8">
                         <h3 className="font-heading text-2xl font-bold">Free</h3>
                         <p className="mt-1 text-muted-foreground">Check where your resume stands.</p>
@@ -144,24 +162,27 @@ export function Pricing() {
                         <p className="mt-1 text-muted-foreground">Everything you need while you&apos;re applying.</p>
                         <p className="mt-6 flex items-baseline gap-1.5" aria-live="polite">
                             <span className="font-heading text-5xl font-bold tracking-tight tabular-nums">
-                                ${annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY}
+                                <RollingPrice price={annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY} />
+                                <span className="sr-only">${annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY}</span>
                             </span>
                             <span className="text-muted-foreground">/mo</span>
                         </p>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            {annual
-                                ? `Billed $${PRO_PRICE_YEARLY} a year`
-                                : `Billed monthly, or $${PRO_PRICE_YEARLY / 12}/mo billed yearly`}
+                            <Melt
+                                second={annual}
+                                first={`Billed monthly, or $${PRO_PRICE_YEARLY / 12}/mo billed yearly`}
+                                last={`Billed $${PRO_PRICE_YEARLY} a year`}
+                            />
                         </p>
                         <PlanList items={PRO_LIST} />
                         <Button
                             className="mt-8 h-12 w-full text-base"
                             onClick={() => setCheckoutPlan(annual ? WHOP_PLAN_YEARLY : WHOP_PLAN_MONTHLY)}
                         >
-                            {annual ? "Get Pro Annual" : "Get Pro Monthly"}
+                            <Melt second={annual} first="Get Pro Monthly" last="Get Pro Annual" className="justify-items-center" />
                         </Button>
                     </div>
-                </div>
+                </Reveal>
             </div>
 
             {/* Full-Screen Checkout Overlay — centered layout */}

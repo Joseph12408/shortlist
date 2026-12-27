@@ -1,15 +1,11 @@
 "use client";
 
-import { useMotionValueEvent, useTransform } from "framer-motion";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { Paper, ResumePage } from "./resume-paper";
-import { weakResume } from "./sample-data";
-import { BARS_DURATION, CategoryBar, ScoreGauge, type SampleScore } from "./score-parts";
-import { CardLabel, GlassCard, usePlay } from "./scroll-stage";
+import { FILL_SECONDS, MELT, SETTLE, cssCurve } from "./motion";
+import { CategoryBar, ScoreGauge, type SampleScore } from "./score-parts";
+import { CardLabel, GlassCard, useGlide, useStage } from "./scroll-stage";
 
-/** What the grader reports for this sample, and the lines each finding is about. */
-const FINDINGS = [
+/** What the grader reports for the weak sample, and the lines each finding is about. */
+export const FINDINGS = [
     {
         title: "Weak wording",
         text: "“Responsible for” says what the job was, not what you did.",
@@ -27,53 +23,35 @@ const FINDINGS = [
     },
 ];
 
-export function LiveReview({ score }: { score: SampleScore }) {
-    // Starts as the card settles, so the fill is seen rather than missed.
-    const bars = usePlay({ duration: BARS_DURATION, delay: 0.3, ease: "linear" });
-    const overall = useTransform(bars, [0, 0.7 / BARS_DURATION], [0, score.overall], { ease: (t) => 1 - Math.pow(1 - t, 3) });
-
-    const reveal = usePlay({ duration: 0.75, delay: 0.35, ease: "linear" });
-    const count = (p: number) => Math.min(FINDINGS.length, Math.ceil(p * FINDINGS.length));
-    const [found, setFound] = useState(() => count(reveal.get()));
-    useMotionValueEvent(reveal, "change", (p) => setFound(count(p)));
-
-    const mark = (text: string) => {
-        const index = FINDINGS.findIndex((f) => f.lines.includes(text));
-        if (index === -1) return undefined;
-        return (
-            <span
-                className="box-decoration-clone rounded-[0.2em] bg-no-repeat transition-[background-size] duration-300 ease-out"
-                style={{
-                    backgroundImage: "linear-gradient(#ffd3d9, #ffd3d9)",
-                    backgroundSize: index < found ? "100% 100%" : "0% 100%",
-                }}
-            >
-                {text}
-            </span>
-        );
-    };
+export function ReviewCards({ score }: { score: SampleScore }) {
+    const { started: on, still } = useStage();
+    const overall = useGlide(on ? score.overall : 0, { duration: FILL_SECONDS, ease: SETTLE, delay: on ? 0.45 : 0 });
 
     return (
-        <div className="relative flex h-full items-center justify-center">
-            <Paper>
-                <ResumePage resume={weakResume} mark={mark} />
-            </Paper>
-
-            <GlassCard delay={0.06} className="bottom-[4%] left-0 hidden w-[12.75rem] lg:block">
+        <>
+            <GlassCard delay={0.12} className="bottom-[4%] left-0 hidden w-[12.75rem] lg:block">
                 <CardLabel>Fix these first</CardLabel>
                 <ul className="mt-2.5 space-y-2.5">
-                    {FINDINGS.map((f, i) => (
-                        <li
-                            key={f.title}
-                            className={cn("flex gap-2 transition-opacity duration-300", i < found ? "opacity-100" : "opacity-0")}
-                        >
-                            <span className="mt-[0.3rem] size-1.5 shrink-0 rounded-full bg-red-500" />
-                            <span className="text-[0.6875rem] leading-snug text-white/90">
-                                <b className="block text-xs font-semibold text-white">{f.title}</b>
-                                {f.text}
-                            </span>
-                        </li>
-                    ))}
+                    {FINDINGS.map((f, i) => {
+                        const delay = on ? 0.6 + i * 0.28 : 0;
+                        return (
+                            <li
+                                key={f.title}
+                                className="flex gap-2"
+                                style={{
+                                    opacity: on ? 1 : 0,
+                                    transform: on ? "none" : "translateY(10px)",
+                                    transition: still ? "none" : `opacity 0.7s ${cssCurve(MELT)} ${delay}s, transform 0.9s ${cssCurve(SETTLE)} ${delay}s`,
+                                }}
+                            >
+                                <span className="mt-[0.3rem] size-1.5 shrink-0 rounded-full bg-red-500" />
+                                <span className="text-[0.6875rem] leading-snug text-white/90">
+                                    <b className="block text-xs font-semibold text-white">{f.title}</b>
+                                    {f.text}
+                                </span>
+                            </li>
+                        );
+                    })}
                 </ul>
             </GlassCard>
 
@@ -84,10 +62,10 @@ export function LiveReview({ score }: { score: SampleScore }) {
                 </div>
                 <div className="mt-3 space-y-2 border-t border-white/20 pt-3 lg:space-y-2.5">
                     {score.categories.map((c, i) => (
-                        <CategoryBar key={c.name} category={c} index={i} play={bars} />
+                        <CategoryBar key={c.name} category={c} index={i} on={on} />
                     ))}
                 </div>
             </GlassCard>
-        </div>
+        </>
     );
 }

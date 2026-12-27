@@ -1,8 +1,9 @@
 import { analyzeResume } from "@/lib/ats/ats-score";
 import type { Resume } from "@/types/resume";
-import { CoverLetterWriter } from "./cover-letter-writer";
-import { LiveReview } from "./live-review";
-import { ResumeCompare } from "./resume-compare";
+import { LetterCards, LetterSheet } from "./cover-letter-writer";
+import { ReviewCards } from "./live-review";
+import { OptimizeCards } from "./resume-compare";
+import { ResumeSheet } from "./resume-sheet";
 import { strongResume, weakResume } from "./sample-data";
 import type { SampleScore } from "./score-parts";
 import { ScrollStage } from "./scroll-stage";
@@ -16,27 +17,26 @@ export function gradeSample(resume: Resume): SampleScore {
     };
 }
 
-/** The pinned scroll section: optimize, review, cover letter. */
+/**
+ * The pinned scroll section: one sheet of paper that is reviewed, optimized,
+ * then cleared for a cover letter. Step order matters to ResumeSheet and
+ * LetterSheet, which read the active step by number.
+ */
 export function ProductTour() {
     const weak = gradeSample(weakResume);
     const strong = gradeSample(strongResume);
 
     return (
         <ScrollStage
+            paper={
+                <>
+                    <ResumeSheet />
+                    <LetterSheet />
+                </>
+            }
             steps={[
                 {
                     id: "features",
-                    title: "Turn a weak resume into a strong one.",
-                    text: "Shortlist rewrites vague bullets into clear results, using what you tell it about your work.",
-                    points: [
-                        "Every bullet opens with what you did",
-                        "It's told never to invent numbers or skills",
-                        "Edit anything before you send it",
-                    ],
-                    display: <ResumeCompare weak={weak} strong={strong} />,
-                },
-                {
-                    id: "how-it-works",
                     title: "See what's costing you points.",
                     text: "Upload your resume and get a score out of 100 across five areas, with the biggest problems first.",
                     points: [
@@ -44,7 +44,18 @@ export function ProductTour() {
                         "Your top 3 fixes are free",
                         "Paste a job post to check your keywords",
                     ],
-                    display: <LiveReview score={weak} />,
+                    cards: <ReviewCards score={weak} />,
+                },
+                {
+                    id: "how-it-works",
+                    title: "Turn a weak resume into a strong one.",
+                    text: "Shortlist rewrites vague bullets into clear results, using what you tell it about your work.",
+                    points: [
+                        "Every bullet opens with what you did",
+                        "It's told never to invent numbers or skills",
+                        "Edit anything before you send it",
+                    ],
+                    cards: <OptimizeCards weak={weak} strong={strong} />,
                 },
                 {
                     id: "cover-letters",
@@ -55,7 +66,7 @@ export function ProductTour() {
                         "Answers what the job post asks for",
                         "Edit any line, then download it",
                     ],
-                    display: <CoverLetterWriter />,
+                    cards: <LetterCards />,
                 },
             ]}
         />

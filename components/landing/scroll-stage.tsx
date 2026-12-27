@@ -1,73 +1,69 @@
 "use client";
 
-import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, type Easing, type MotionValue } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, type MotionValue, type Transition } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { MELT, cardIn, cardOut, textIn, textOut } from "./motion";
+import { Paper } from "./resume-paper";
 
-/** Settles softly without bouncing. Used for everything that eases in or out. */
-const EASE = [0.16, 1, 0.3, 1] as const;
+type Phase = "before" | "active" | "after";
 
-export type Phase = "before" | "active" | "after";
+interface Stage {
+    /** Which section is showing. */
+    active: number;
+    /** False until the section has pinned, so nothing plays off screen. */
+    started: boolean;
+    /** The reader is about to scroll past the last section. */
+    leaving: boolean;
+    /** Reduced motion: show everything, finished. */
+    still: boolean;
+}
+
+const StageContext = createContext<Stage | null>(null);
+
+export function useStage(): Stage {
+    const stage = useContext(StageContext);
+    if (!stage) throw new Error("useStage must be used inside a ScrollStage");
+    return stage;
+}
 
 /**
- * Where something waits when it is not on screen. Upcoming things sit below and
- * finished ones above, so everything moves the way the reader is scrolling, in
- * both directions.
+ * Upcoming things wait below and finished ones above, so everything moves the
+ * way the reader is scrolling, in both directions.
  */
-const phaseStyle = (phase: Phase, distance = 24) => ({
+const place = (phase: Phase, distance: number) => ({
     opacity: phase === "active" ? 1 : 0,
-    y: phase === "active" ? 0 : phase === "before" ? distance : -distance * 0.85,
+    y: phase === "active" ? 0 : phase === "before" ? distance : -distance * 0.8,
 });
 
-interface StepState {
-    /** Off below this step, on while it shows and after it has passed. Drives everything that plays. */
-    on: boolean;
-    /** Where this step's floating cards belong. */
-    cards: Phase;
-    /** Reduced motion: show everything, finished. */
-    still?: boolean;
-}
-
-const StepContext = createContext<StepState | null>(null);
-
-export function useStep(): StepState {
-    const step = useContext(StepContext);
-    if (!step) throw new Error("useStep must be used inside a ScrollStage step");
-    return step;
-}
-
 /**
- * A 0 to 1 value that plays once at a fixed speed when the step arrives, and
- * rewinds when the reader scrolls back above it. Nothing here is tied to how
- * far they scroll, so effects never drag.
+ * A number that eases to `target` by itself whenever the target changes, and
+ * carries on smoothly if it changes again on the way. Not tied to how far the
+ * reader has scrolled, so it never drags.
  */
-export function usePlay({
-    duration,
-    delay = 0,
-    ease = "easeOut",
-    rewind = 0.2,
-}: {
-    duration: number;
-    delay?: number;
-    ease?: Easing;
-    rewind?: number;
-}): MotionValue<number> {
-    const { on, still } = useStep();
-    const value = useMotionValue(still ? 1 : 0);
-    const curve = JSON.stringify(ease);
+export function useGlide(target: number, transition: Transition): MotionValue<number> {
+    const { still } = useStage();
+    const value = useMotionValue(still ? target : 0);
+    const spec = JSON.stringify(transition);
 
     useEffect(() => {
-        if (still) return;
-        const controls = animate(value, on ? 1 : 0, {
-            duration: on ? duration : rewind,
-            delay: on ? delay : 0,
-            ease: JSON.parse(curve) as Easing,
-        });
+        if (still) {
+            value.set(target);
+            return;
+        }
+        const controls = animate(value, target, JSON.parse(spec) as Transition);
         return () => controls.stop();
-    }, [on, still, value, duration, delay, rewind, curve]);
+    }, [still, target, value, spec]);
 
     return value;
 }
+
+/**
+ * Passing any onUpdate keeps framer-motion animating from JS. Its browser-run
+ * fades can show the wrong opacity for one frame as they hand over at the end,
+ * which reads as a blink.
+ */
+const noBlink = () => {};
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 function usePrefersReducedMotion() {
@@ -88,34 +84,34 @@ export interface StageStep {
     title: string;
     text: string;
     points: string[];
-    display: ReactNode;
+    /** Glass cards that float over the paper during this step. */
+    cards: ReactNode;
 }
 
 /** Screens of scrolling each step gets before the next one takes over. */
-const SCREENS_PER_STEP = 1;
+const SCREENS_PER_STEP = 1.4;
 
 /**
- * One pinned screen that swaps between steps as the reader scrolls. Text on the
- * left, the step's display on the right (stacked on phones).
+ * One pinned screen with one sheet of paper that never moves. As the reader
+ * scrolls, the text beside it, the cards over it and what is on it change.
+ * `paper` is rendered once and reads the current step from useStage.
  */
-export function ScrollStage({ steps }: { steps: StageStep[] }) {
+export function ScrollStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) {
     const reduced = usePrefersReducedMotion();
-    return reduced ? <StaticSteps steps={steps} /> : <PinnedSteps steps={steps} />;
+    return reduced ? <StillStage steps={steps} paper={paper} /> : <PinnedStage steps={steps} paper={paper} />;
 }
 
-function PinnedSteps({ steps }: { steps: StageStep[] }) {
+function PinnedStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) {
     const ref = useRef<HTMLElement>(null);
     const [active, setActive] = useState(0);
-    // The first step waits until the section has pinned; the last one lets its
-    // cards go just before the section scrolls away.
     const [started, setStarted] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
     useMotionValueEvent(scrollYProgress, "change", (p) => {
         setActive(Math.min(steps.length - 1, Math.max(0, Math.floor(p * steps.length))));
-        setStarted(p > 0.008);
-        setLeaving(p > 0.985);
+        setStarted(p > 0.004);
+        setLeaving(p > 0.99);
     });
 
     return (
@@ -132,107 +128,134 @@ function PinnedSteps({ steps }: { steps: StageStep[] }) {
                     aria-hidden
                     className="absolute"
                     // A nudge past the boundary so a header link lands inside its step.
-                    style={{ top: `${i * SCREENS_PER_STEP * 100 + 6}vh` }}
+                    style={{ top: `${i * SCREENS_PER_STEP * 100 + 8}vh` }}
                 />
             ))}
             <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
-                {steps.map((step, i) => {
-                    const phase: Phase = i === active ? "active" : i > active ? "before" : "after";
-                    const on = started && phase !== "before";
-                    const last = i === steps.length - 1;
-                    const cards: Phase = !on ? "before" : phase === "active" && last && leaving ? "after" : phase;
-                    return (
-                        <StepContext.Provider key={step.id} value={{ on, cards }}>
-                            <motion.div
-                                className={cn("absolute inset-0", phase !== "active" && "pointer-events-none")}
-                                initial={false}
-                                animate={phaseStyle(phase)}
-                                transition={{
-                                    duration: phase === "active" ? 0.4 : 0.18,
-                                    // Let the outgoing step clear before the next arrives.
-                                    delay: phase === "active" ? 0.12 : 0,
-                                    ease: EASE,
-                                }}
-                            >
-                                <StepLayout step={step} />
-                            </motion.div>
-                        </StepContext.Provider>
-                    );
-                })}
+                <StageContext.Provider value={{ active, started, leaving, still: false }}>
+                    <StageLayout steps={steps} paper={paper} />
+                </StageContext.Provider>
             </div>
         </section>
     );
 }
 
-/** Reduced motion: every step in normal flow, already finished. */
-function StaticSteps({ steps }: { steps: StageStep[] }) {
+/** Reduced motion: every step in normal flow, each already finished. */
+function StillStage({ steps, paper }: { steps: StageStep[]; paper: ReactNode }) {
     return (
         <section aria-label="How Shortlist works" className="border-t bg-background">
-            {steps.map((step) => (
+            {steps.map((step, i) => (
                 <div key={step.id} id={step.id} className="h-[44rem] scroll-mt-16 lg:h-[40rem]">
-                    <StepContext.Provider value={{ on: true, cards: "active", still: true }}>
-                        <StepLayout step={step} />
-                    </StepContext.Provider>
+                    <StageContext.Provider value={{ active: i, started: true, leaving: false, still: true }}>
+                        <StageLayout steps={steps} paper={paper} only={i} />
+                    </StageContext.Provider>
                 </div>
             ))}
         </section>
     );
 }
 
-function StepLayout({ step }: { step: StageStep }) {
+function StageLayout({ steps, paper, only }: { steps: StageStep[]; paper: ReactNode; only?: number }) {
+    const { active } = useStage();
     return (
         <div className="mx-auto flex h-full max-w-[1280px] flex-col gap-5 px-5 pb-6 pt-8 sm:px-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-20 lg:py-8">
-            <div className="lg:col-span-5">
-                <h2 className="font-heading text-[1.75rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-4xl lg:text-[clamp(2.375rem,3.5vw,3.125rem)] lg:leading-[1.06]">
-                    {step.title}
-                </h2>
-                <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground lg:mt-6 lg:text-[1.0625rem] lg:leading-[1.55]">
-                    {step.text}
-                </p>
-                <ul className="mt-8 hidden space-y-2.5 text-sm lg:block">
-                    {step.points.map((point) => (
-                        <li key={point} className="flex gap-3">
-                            <span className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
-                            {point}
-                        </li>
-                    ))}
-                </ul>
+            {/* All the texts share one cell, so the tallest sets the height and the
+                paper below it on phones stays put. */}
+            <div className="grid lg:col-span-5 lg:items-center">
+                {steps.map((step, i) => (
+                    <StepText
+                        key={step.id}
+                        step={step}
+                        phase={i === active ? "active" : i > active ? "before" : "after"}
+                        gone={only !== undefined && only !== i}
+                    />
+                ))}
             </div>
             {/* A size container, so the paper can fit both the width and the height. */}
             <div className="relative min-h-0 flex-1 [container-type:size] lg:col-span-7 lg:h-full lg:max-h-[33rem]">
-                {step.display}
+                <div className="relative flex h-full items-center justify-center">
+                    <Paper>{paper}</Paper>
+                    {steps.map((step, i) => (only === undefined || only === i) && <CardStep key={step.id} index={i}>{step.cards}</CardStep>)}
+                </div>
             </div>
         </div>
     );
 }
 
+function StepText({ step, phase, gone }: { step: StageStep; phase: Phase; gone: boolean }) {
+    const { still } = useStage();
+    // Each line follows the one above it. The next step's text starts arriving
+    // while the last one is still on its way out.
+    const line = (i: number) => ({
+        initial: false as const,
+        onUpdate: noBlink,
+        animate: place(phase, 26),
+        transition: still ? { duration: 0 } : phase === "active" ? { ...textIn, delay: 0.13 + i * 0.07 } : { ...textOut, delay: i * 0.02 },
+    });
+
+    return (
+        <div className={cn("[grid-area:1/1]", phase !== "active" && "pointer-events-none", gone && "invisible")}>
+            <motion.h2
+                {...line(0)}
+                className="font-heading text-[1.75rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-4xl lg:text-[clamp(2.375rem,3.5vw,3.125rem)] lg:leading-[1.06]"
+            >
+                {step.title}
+            </motion.h2>
+            <motion.p
+                {...line(1)}
+                className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground lg:mt-6 lg:text-[1.0625rem] lg:leading-[1.55]"
+            >
+                {step.text}
+            </motion.p>
+            <ul className="mt-8 hidden space-y-2.5 text-sm lg:block">
+                {step.points.map((point, i) => (
+                    <motion.li key={point} {...line(i + 2)} className="flex gap-3">
+                        <span className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+                        {point}
+                    </motion.li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
+const CardStepContext = createContext(0);
+function CardStep({ index, children }: { index: number; children: ReactNode }) {
+    return <CardStepContext.Provider value={index}>{children}</CardStepContext.Provider>;
+}
+
 /**
  * See-through dark glass floating over the paper: what is behind it shows
- * through softly blurred. Eases in with its step and out ahead of it.
+ * through softly blurred. Settles in with its step and drifts out after it.
  */
 export function GlassCard({
     delay = 0,
     className,
     children,
 }: {
-    /** Seconds to wait after the step arrives. */
+    /** Seconds to wait behind the first card. */
     delay?: number;
     className?: string;
     children: ReactNode;
 }) {
-    const { cards } = useStep();
-    const entering = cards === "active";
+    const index = useContext(CardStepContext);
+    const { active, started, leaving, still } = useStage();
+    const phase: Phase =
+        !started || index > active ? "before" : index < active || (leaving && !still) ? "after" : "active";
+    const entering = phase === "active";
 
     return (
         <motion.div
             className={cn(
                 "absolute z-20 rounded-[10px] border border-white/20 bg-[#0a0f22]/[0.72] bg-[linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0)_32%)] p-3.5 text-white",
                 "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_40px_-16px_rgba(10,14,35,0.5)] backdrop-blur-[3px] backdrop-saturate-150",
+                !entering && "pointer-events-none",
                 className
             )}
             initial={false}
-            animate={phaseStyle(cards, 28)}
-            transition={{ duration: entering ? 0.5 : 0.25, delay: entering ? 0.15 + delay : 0, ease: EASE }}
+            onUpdate={noBlink}
+            animate={{ ...place(phase, 36), scale: entering ? 1 : 0.97 }}
+            transition={still ? { duration: 0 } : entering ? cardIn(0.25 + delay) : { ...cardOut, delay: delay / 2 }}
         >
             {children}
         </motion.div>
@@ -241,4 +264,21 @@ export function GlassCard({
 
 export function CardLabel({ children }: { children: ReactNode }) {
     return <p className="text-[0.6875rem] font-medium text-white/85">{children}</p>;
+}
+
+/** Something on the paper that fades with the step instead of being swapped. */
+export function PaperLayer({ shown, className, children }: { shown: boolean; className?: string; children: ReactNode }) {
+    const { still } = useStage();
+    return (
+        <motion.div
+            className={cn("absolute inset-0", className)}
+            initial={false}
+            onUpdate={noBlink}
+            animate={{ opacity: shown ? 1 : 0 }}
+            transition={{ duration: still ? 0 : 0.8, ease: MELT }}
+            aria-hidden={!shown}
+        >
+            {children}
+        </motion.div>
+    );
 }

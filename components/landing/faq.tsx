@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Reveal } from "./reveal";
 import { FREE_TEMPLATES, FREE_VISIBLE_ISSUES } from "@/lib/tiers";
 
 /** Privacy and refund answers must stay in step with /privacy and /terms. */
@@ -45,7 +46,7 @@ export function Faq() {
     return (
         <section id="faq" className="scroll-mt-16 border-t px-5 py-20 sm:px-8 md:py-28 lg:px-10">
             <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-12">
-                <div className="lg:col-span-5">
+                <Reveal className="lg:col-span-5">
                     <h2 className="font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
                         Questions, answered
                     </h2>
@@ -56,8 +57,8 @@ export function Faq() {
                         </Link>
                         .
                     </p>
-                </div>
-                <div className="border-t lg:col-span-7">
+                </Reveal>
+                <Reveal delay={0.12} className="border-t lg:col-span-7">
                     {FAQS.map((faq, i) => {
                         const isOpen = open === i;
                         return (
@@ -75,7 +76,7 @@ export function Faq() {
                                         <Plus
                                             aria-hidden
                                             className={cn(
-                                                "h-5 w-5 shrink-0 text-primary transition-transform duration-300 motion-reduce:transition-none",
+                                                "h-5 w-5 shrink-0 text-primary transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                                                 isOpen && "rotate-45"
                                             )}
                                         />
@@ -88,7 +89,7 @@ export function Faq() {
                                     aria-labelledby={`${id}-q${i}`}
                                     aria-hidden={!isOpen}
                                     className={cn(
-                                        "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+                                        "grid transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                                         isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                                     )}
                                 >
@@ -99,7 +100,7 @@ export function Faq() {
                             </div>
                         );
                     })}
-                </div>
+                </Reveal>
             </div>
         </section>
     );

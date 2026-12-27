@@ -3,6 +3,8 @@
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { FILL_SECONDS, SETTLE } from "./motion";
+import { useGlide } from "./scroll-stage";
 
 export interface SampleScore {
     overall: number;
@@ -10,45 +12,30 @@ export interface SampleScore {
 }
 
 /** Same bands as the analysis page: green from 80%, amber from 50%, red below. */
-export const scoreColor = (ratio: number) => (ratio >= 0.8 ? "#10b981" : ratio >= 0.5 ? "#f59e0b" : "#ef4444");
+const RED = "#ef4444";
+const AMBER = "#f59e0b";
+const GREEN = "#10b981";
+const scoreColor = (ratio: number) => (ratio >= 0.8 ? GREEN : ratio >= 0.5 ? AMBER : RED);
 
 /** Follows a motion value as a whole number. Re-renders only when it changes. */
-function useWhole(value: MotionValue<number>) {
+export function useWhole(value: MotionValue<number>) {
     const [whole, setWhole] = useState(() => Math.round(value.get()));
     useMotionValueEvent(value, "change", (v) => setWhole(Math.round(v)));
     return whole;
 }
 
-/** Round badge from the original home page: yellow, turning green at 80, with a small pulse once it lands. */
-export function ScoreBadge({ value, target }: { value: MotionValue<number>; target: number }) {
-    const score = useWhole(value);
-    const landed = score === target;
-    return (
-        <motion.div
-            className={cn(
-                "flex size-16 shrink-0 items-center justify-center rounded-full border-4 text-xl font-bold tabular-nums transition-colors duration-300",
-                score >= 80 ? "border-green-500 bg-green-50 text-green-600" : "border-yellow-500 bg-yellow-50 text-yellow-600"
-            )}
-            animate={{ scale: landed ? [1, 1.1, 1] : 1 }}
-            transition={{ duration: 0.4 }}
-        >
-            {score}
-        </motion.div>
-    );
-}
-
-/** The analysis page's gauge, filling as `value` runs from 0 to its score. */
+/** The analysis page's gauge. Colour blends across the bands instead of switching. */
 export function ScoreGauge({ value, className }: { value: MotionValue<number>; className?: string }) {
     const score = useWhole(value);
     const length = useTransform(value, (v) => Math.max(0.001, v / 100));
-    const color = scoreColor(score / 100);
+    const color = useTransform(value, [42, 52, 74, 82], [RED, AMBER, AMBER, GREEN]);
     const ring = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831";
 
     return (
         <div className={cn("relative flex size-24 shrink-0 items-center justify-center", className)}>
             <svg className="size-full" viewBox="0 0 36 36" aria-hidden>
                 <path d={ring} fill="none" stroke="white" strokeOpacity="0.22" strokeWidth="3" />
-                <motion.path d={ring} fill="none" stroke={color} strokeLinecap="round" strokeWidth="3" style={{ pathLength: length }} />
+                <motion.path d={ring} fill="none" strokeLinecap="round" strokeWidth="3" style={{ pathLength: length, stroke: color }} />
             </svg>
             <div className="absolute flex flex-col items-center">
                 <span className="font-heading text-2xl font-bold leading-none tabular-nums">{score}</span>
@@ -58,11 +45,9 @@ export function ScoreGauge({ value, className }: { value: MotionValue<number>; c
     );
 }
 
-export function CategoryBar({ category, index, play }: { category: SampleScore["categories"][number]; index: number; play: MotionValue<number> }) {
+export function CategoryBar({ category, index, on }: { category: SampleScore["categories"][number]; index: number; on: boolean }) {
     const { name, score, maxScore } = category;
-    // `play` covers every bar: each takes 0.7s and starts 0.05s after the one above.
-    const start = (index * 0.05) / BARS_DURATION;
-    const filled = useTransform(play, [start, start + 0.7 / BARS_DURATION], [0, 1], { ease: (t) => 1 - Math.pow(1 - t, 3) });
+    const filled = useGlide(on ? 1 : 0, { duration: FILL_SECONDS, ease: SETTLE, delay: on ? 0.5 + index * 0.09 : 0 });
     const width = useTransform(filled, (v) => v * (score / maxScore));
     const points = useWhole(useTransform(filled, (v) => v * score));
 
@@ -83,5 +68,3 @@ export function CategoryBar({ category, index, play }: { category: SampleScore["
         </div>
     );
 }
-
-export const BARS_DURATION = 0.7 + 4 * 0.05;
