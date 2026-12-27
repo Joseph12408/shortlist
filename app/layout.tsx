@@ -24,7 +24,7 @@ export default function RootLayout({
         <head>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Outfit:wght@100..900&family=Merriweather:wght@300;400;700;900&family=Source+Sans+3:wght@200..900&display=swap" rel="stylesheet" />
+          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Caveat:wght@600&family=Outfit:wght@100..900&family=Merriweather:wght@300;400;700;900&family=Source+Sans+3:wght@200..900&display=swap" rel="stylesheet" />
           {/* Whop Pixel: tracks page views for Whop ads attribution. Must stay in <head> on every page.
               The script body below is Whop's snippet verbatim; do not edit it. */}
           <script

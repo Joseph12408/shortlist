@@ -1,8 +1,8 @@
 import { Footer } from "@/components/layout/footer";
 import { Hero } from "@/components/landing/hero";
-import { Features } from "@/components/landing/features";
+import { ProductTour } from "@/components/landing/product-tour";
 import { Pricing } from "@/components/landing/pricing";
-import { AnalysisPreview } from "@/components/landing/analysis-preview";
+import { Faq } from "@/components/landing/faq";
 import { CTASection } from "@/components/landing/cta-section";
 
 export default function Home() {
@@ -10,9 +10,9 @@ export default function Home() {
     <div className="flex min-h-screen flex-col font-sans">
       <main className="flex-1">
         <Hero />
-        <Features />
-        <AnalysisPreview />
+        <ProductTour />
         <Pricing />
+        <Faq />
         <CTASection />
       </main>
       <Footer />

@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Check, LayoutTemplate, MessageSquare, ShieldCheck, Loader2, X } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { Check, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { WhopCheckoutEmbed } from '@whop/checkout/react';
@@ -13,11 +14,51 @@ import {
     FREE_MONTHLY_UPLOADS,
     FREE_MONTHLY_JOB_SCANS,
     FREE_MONTHLY_EXPORTS,
+    FREE_TEMPLATES,
+    FREE_VISIBLE_ISSUES,
+    PRO_TEMPLATES,
+    PRO_PRICE_MONTHLY,
+    PRO_PRICE_YEARLY,
+    YEARLY_SAVING_PERCENT,
 } from '@/lib/tiers';
+
+type Billing = "monthly" | "annual";
+
+const FREE_LIST = [
+    `Resume score with your top ${FREE_VISIBLE_ISSUES} fixes`,
+    `${FREE_MONTHLY_UPLOADS} resume analyses per month`,
+    `${FREE_MONTHLY_JOB_SCANS} job description scans per month`,
+    `Resume builder with ${FREE_TEMPLATES.length} templates`,
+    `${FREE_MONTHLY_EXPORTS} watermarked PDF exports per month`,
+];
+
+const PRO_LIST = [
+    "Every issue, with how to fix it",
+    "AI resume rewrites",
+    "AI cover letters",
+    "Unlimited analyses and job description scans",
+    `All ${FREE_TEMPLATES.length + PRO_TEMPLATES.length} templates`,
+    "Unlimited PDF and DOCX exports, no watermark",
+];
+
+function PlanList({ items, dark }: { items: string[]; dark?: boolean }) {
+    return (
+        <ul className="mt-7 flex-1 space-y-3 text-[0.9375rem]">
+            {items.map((item) => (
+                <li key={item} className="flex gap-3">
+                    <Check className={cn("mt-1 h-4 w-4 shrink-0", dark ? "text-[#a5b0ff]" : "text-primary")} />
+                    <span>{item}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
 
 export function Pricing() {
     const { user } = useUser();
+    const [billing, setBilling] = useState<Billing>("monthly");
     const [checkoutPlan, setCheckoutPlan] = useState<string | null>(null);
+    const annual = billing === "annual";
 
     // Prevent scrolling when checkout is open
     useEffect(() => {
@@ -31,162 +72,94 @@ export function Pricing() {
         };
     }, [checkoutPlan]);
     return (
-        <section id="pricing" className="py-24 px-6">
-            <div className="container mx-auto max-w-6xl">
-                <div className="text-center max-w-2xl mx-auto mb-16">
-                    <h2 className="text-3xl md:text-4xl font-bold font-heading mb-4">
+        <section id="pricing" className="scroll-mt-16 border-t px-5 py-20 sm:px-6 md:py-28">
+            <div className="mx-auto max-w-4xl">
+                <div className="mx-auto max-w-2xl text-center">
+                    <h2 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-[3.5rem]">
                         Simple, honest pricing
                     </h2>
-                    <p className="text-muted-foreground text-lg">
-                        Start for free, upgrade when you're ready to get serious.
+                    <p className="mt-5 text-lg text-muted-foreground">
+                        Start for free, upgrade when you&apos;re ready to get serious.
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                    {/* Free Plan */}
-                    <Card className="flex flex-col border-border/50">
-                        <CardHeader>
-                            <CardTitle className="text-2xl">Free</CardTitle>
-                            <CardDescription>Perfect for checking your current resume</CardDescription>
-                            <div className="mt-4">
-                                <span className="text-4xl font-bold">$0</span>
-                                <span className="text-muted-foreground">/month</span>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1">
-                            <ul className="space-y-3">
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Basic ATS Score Analysis</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>{FREE_MONTHLY_UPLOADS} resume analyses per month</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Manual resume building</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>{FREE_MONTHLY_JOB_SCANS} job description scans per month</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>{FREE_MONTHLY_EXPORTS} watermarked PDF exports per month</span>
-                                </li>
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" variant="outline" asChild>
-                                <Link href="/builder">Get Started</Link>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-
-                    {/* Pro Monthly */}
-                    <Card className="flex flex-col border-border/50 relative overflow-hidden">
-                        <CardHeader>
-                            <CardTitle className="text-2xl">Pro Monthly</CardTitle>
-                            <CardDescription>Everything you need, month-to-month</CardDescription>
-                            <div className="mt-4">
-                                <span className="text-4xl font-bold">$15</span>
-                                <span className="text-muted-foreground">/mo</span>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1">
-                            <ul className="space-y-3">
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Full ATS Optimization & Suggestions</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited resume analyses</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited Job Description Scans</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited PDF & DOCX Exports</span>
-                                </li>
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" variant="outline" onClick={() => setCheckoutPlan(WHOP_PLAN_MONTHLY)}>
-                                Get Monthly
-                            </Button>
-                        </CardFooter>
-                    </Card>
-
-                    {/* Pro Yearly */}
-                    <Card className="flex flex-col border-primary shadow-lg bg-primary/5 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-bl-lg">
-                            BEST VALUE
-                        </div>
-                        <CardHeader>
-                            <CardTitle className="text-2xl text-primary">Pro Yearly</CardTitle>
-                            <CardDescription>Save big with a yearly commitment</CardDescription>
-                            <div className="mt-4">
-                                <span className="text-4xl font-bold">$120</span>
-                                <span className="text-muted-foreground">/yr</span>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1">
-                            <ul className="space-y-3">
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Full ATS Optimization & Suggestions</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited resume analyses</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited Job Description Scans</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span>Unlimited PDF & DOCX Exports</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span className="font-semibold">Save 33% yearly</span>
-                                </li>
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                            <Button className="w-full" onClick={() => setCheckoutPlan(WHOP_PLAN_YEARLY)}>
-                                Get Yearly
-                            </Button>
-                        </CardFooter>
-                    </Card>
+                <div
+                    role="group"
+                    aria-label="Billing period"
+                    className="mx-auto mt-10 flex w-fit rounded-full border bg-white p-1 shadow-sm"
+                >
+                    {(["monthly", "annual"] as const).map((option) => {
+                        const selected = billing === option;
+                        return (
+                            <button
+                                key={option}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => setBilling(option)}
+                                className={cn(
+                                    "relative flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                                    selected ? "text-white" : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                {selected && (
+                                    <motion.span
+                                        layoutId="billing-pill"
+                                        className="absolute inset-0 rounded-full bg-primary"
+                                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                                    />
+                                )}
+                                <span className="relative">{option === "monthly" ? "Monthly" : "Annual"}</span>
+                                {option === "annual" && (
+                                    <span
+                                        className={cn(
+                                            "relative rounded-full px-2 py-0.5 text-xs font-semibold transition-colors",
+                                            selected ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
+                                        )}
+                                    >
+                                        Save {YEARLY_SAVING_PERCENT}%
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
-                {/* Feature Deep Dive */}
-                <div className="mt-24 grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                    <div className="text-center p-6">
-                        <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                            <LayoutTemplate className="w-6 h-6" />
-                        </div>
-                        <h3 className="font-bold text-lg mb-2">Premium Templates</h3>
-                        <p className="text-muted-foreground">Stand out with creative, sidebar, and executive designs proven to catch attention.</p>
+
+                <div className="mt-12 grid gap-6 md:grid-cols-2">
+                    <div className="flex flex-col rounded-2xl border bg-white p-7 md:p-8">
+                        <h3 className="font-heading text-2xl font-bold">Free</h3>
+                        <p className="mt-1 text-muted-foreground">Check where your resume stands.</p>
+                        <p className="mt-6 flex items-baseline gap-1.5">
+                            <span className="font-heading text-5xl font-bold tracking-tight">$0</span>
+                            <span className="text-muted-foreground">/mo</span>
+                        </p>
+                        <p className="mt-2 text-sm text-muted-foreground">No card required</p>
+                        <PlanList items={FREE_LIST} />
+                        <Button className="mt-8 h-12 w-full text-base" variant="outline" asChild>
+                            <Link href="/builder">Get Started</Link>
+                        </Button>
                     </div>
-                    <div className="text-center p-6">
-                        <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                            <MessageSquare className="w-6 h-6" />
-                        </div>
-                        <h3 className="font-bold text-lg mb-2">AI Cover Letters</h3>
-                        <p className="text-muted-foreground">Stop struggling with writing. Generate perfectly tailored cover letters for every job in seconds.</p>
-                    </div>
-                    <div className="text-center p-6">
-                        <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                            <ShieldCheck className="w-6 h-6" />
-                        </div>
-                        <h3 className="font-bold text-lg mb-2">ATS Guarantee</h3>
-                        <p className="text-muted-foreground">Unlimited scans to ensure your resume hits every keyword and passes the bots.</p>
+
+                    <div className="flex flex-col rounded-2xl bg-[#10131f] p-7 text-white shadow-[0_30px_60px_-30px_rgba(30,40,120,0.6)] md:p-8">
+                        <h3 className="font-heading text-2xl font-bold">Pro</h3>
+                        <p className="mt-1 text-white/70">Everything you need while you&apos;re applying.</p>
+                        <p className="mt-6 flex items-baseline gap-1.5" aria-live="polite">
+                            <span className="font-heading text-5xl font-bold tracking-tight tabular-nums">
+                                ${annual ? PRO_PRICE_YEARLY / 12 : PRO_PRICE_MONTHLY}
+                            </span>
+                            <span className="text-white/70">/mo</span>
+                        </p>
+                        <p className="mt-2 text-sm text-[#b9c1ff]">
+                            {annual
+                                ? `Billed $${PRO_PRICE_YEARLY} a year`
+                                : `Billed monthly, or $${PRO_PRICE_YEARLY / 12}/mo billed yearly`}
+                        </p>
+                        <PlanList items={PRO_LIST} dark />
+                        <Button
+                            className="mt-8 h-12 w-full bg-white text-base text-[#10131f] hover:bg-white/90"
+                            onClick={() => setCheckoutPlan(annual ? WHOP_PLAN_YEARLY : WHOP_PLAN_MONTHLY)}
+                        >
+                            {annual ? "Get Pro Annual" : "Get Pro Monthly"}
+                        </Button>
                     </div>
                 </div>
             </div>
