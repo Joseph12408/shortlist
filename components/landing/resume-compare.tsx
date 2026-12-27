@@ -19,9 +19,10 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
 
     return (
         <>
-            <GlassCard delay={0.12} className="bottom-[6%] left-0 hidden w-[13.5rem] lg:block">
+            {/* On phones the two sit stacked in the middle of the resume, score on top. */}
+            <GlassCard delay={0.12} className="left-1/2 top-[calc(50%-0.75rem)] w-[13rem] -translate-x-1/2 lg:bottom-[6%] lg:left-0 lg:top-auto lg:w-[13.5rem] lg:translate-x-0">
                 <CardLabel>What changed</CardLabel>
-                <ul className="mt-2.5 space-y-2.5 text-xs leading-snug">
+                <ul className="mt-2 space-y-1.5 text-[0.6875rem] leading-snug lg:mt-2.5 lg:space-y-2.5 lg:text-xs">
                     {FIXES.map((fix, i) => {
                         // Rows follow the line across, one after another.
                         const delay = on ? 0.75 + i * 0.28 : 0;
@@ -41,7 +42,7 @@ export function OptimizeCards({ weak, strong }: { weak: SampleScore; strong: Sam
                 </ul>
             </GlassCard>
 
-            <GlassCard className="left-1/2 top-1/2 flex w-[11.25rem] -translate-x-1/2 -translate-y-1/2 items-center gap-3 lg:left-auto lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:translate-x-0 lg:translate-y-0 lg:flex-col lg:gap-2.5 lg:p-4 lg:text-center">
+            <GlassCard className="left-1/2 top-[calc(50%-1.25rem)] flex w-[13rem] -translate-x-1/2 -translate-y-full items-center gap-3 lg:left-auto lg:right-2 lg:top-[12%] lg:w-[10.5rem] lg:translate-x-0 lg:translate-y-0 lg:flex-col lg:gap-2.5 lg:p-4 lg:text-center">
                 <ScoreGauge value={score} className="size-14 lg:size-24" />
                 <div>
                     <p className="whitespace-nowrap text-[0.8125rem] font-medium lg:text-sm">Resume score</p>

@@ -1,35 +1,39 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PixelBackground } from "./pixel-background";
+import { ArrowRight } from "lucide-react";
+import { CircuitBackground } from "@/components/ui/circuit-background";
 
 export function Hero() {
-    const text = useRef<HTMLParagraphElement>(null);
-
     return (
-        <section className="relative flex min-h-[72svh] items-center justify-center overflow-hidden bg-background px-5 py-16 sm:px-8 lg:min-h-[calc(100svh-4rem)]">
-            <PixelBackground quiet={text} />
-            {/* Eased in with CSS, so the words never wait for JavaScript. */}
-            <div className="hero-in relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
-                <h1 className="font-heading text-[2.125rem] font-bold leading-[1.1] tracking-tight text-balance text-foreground sm:text-5xl md:text-6xl lg:text-7xl lg:leading-[1.05]">
-                    Build resumes that actually{" "}
-                    <span className="bg-gradient-to-r from-primary to-indigo-500 bg-clip-text text-transparent">get shortlisted</span>.
-                </h1>
-                <p ref={text} className="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-foreground/75 md:mt-7 md:text-xl md:leading-relaxed">
-                    Stop getting rejected by ATS bots. Create modern, optimized resumes tailored to specific job descriptions in minutes.
-                </p>
-                <div className="mt-7 md:mt-10">
-                    <Button size="lg" className="h-11 px-6 text-[0.9375rem] has-[>svg]:px-6 md:h-12 md:px-8 md:text-base md:has-[>svg]:px-8" asChild>
-                        <Link href="/dashboard">
-                            Get Started
-                            <ArrowRight className="ml-1 h-4 w-4 md:ml-2" />
-                        </Link>
-                    </Button>
+        <section className="relative px-6 py-24 md:py-32 overflow-hidden bg-background">
+            <CircuitBackground />
+            <div className="container relative z-10 mx-auto max-w-5xl text-center">
+                <div className="m-0 p-0 relative bg-background/60 backdrop-blur-lg rounded-3xl border shadow-2xl overflow-hidden flex flex-col items-center justify-center min-h-[400px]">
+                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground font-heading mb-6 px-4 pt-12">
+                        Build resumes that actually{" "}
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-500">
+                            get shortlisted
+                        </span>
+                        .
+                    </h1>
+
+                    <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed px-4">
+                        Stop getting rejected by ATS bots. Create modern, optimized resumes tailored to specific job descriptions in minutes.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 px-4">
+                        <Button size="lg" className="h-12 px-8 text-base w-full sm:w-auto" asChild>
+                            <Link href="/dashboard">
+                                Get Started
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
             </div>
+
+            {/* Background gradients */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-primary/5 blur-[120px] rounded-full -z-10 pointer-events-none" />
         </section>
     );
 }

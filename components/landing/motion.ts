@@ -40,13 +40,5 @@ export const FILL_SECONDS = 1.2;
 export const scanSpring: Transition = { type: "spring", visualDuration: 0.95, bounce: 0.42, delay: 0.35 };
 export const scanBack: Transition = { duration: 0.9, ease: MELT };
 
-/**
- * Cover letter on phones: the job post waits this long in the middle of the
- * page, then glides to its edge ahead of the writing. The writing itself is
- * timed in landing.css.
- */
-export const JOB_POST_GLIDE = 0.65;
-export const glide: Transition = { type: "spring", visualDuration: 0.8, bounce: 0.16 };
-
 /** Sections easing in the first time they are reached. */
 export const reveal: Transition = { duration: 1.1, ease: SETTLE };

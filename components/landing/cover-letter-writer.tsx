@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { JOB_POST_GLIDE } from "./motion";
 import { letter, strongResume } from "./sample-data";
 import { CardLabel, GlassCard, PaperLayer, useStage } from "./scroll-stage";
 
@@ -69,12 +68,9 @@ export function LetterCards() {
             <GlassCard delay={0.12} className="bottom-[5%] left-0 hidden w-[12.25rem] lg:block">
                 <JobPost />
             </GlassCard>
-            {/* On phones it lands in the middle as the writing starts, then glides to
-                the page's bottom edge to stay clear of it. */}
+            {/* Phones: in the middle of the page, while the letter is written behind it. */}
             <GlassCard
-                glideAfter={JOB_POST_GLIDE}
-                glideTo="100%"
-                className="left-1/2 w-[14.5rem] -translate-x-1/2 -translate-y-1/2 lg:hidden"
+                className="left-1/2 top-1/2 w-[14.5rem] -translate-x-1/2 -translate-y-1/2 lg:hidden"
             >
                 <JobPost />
             </GlassCard>
