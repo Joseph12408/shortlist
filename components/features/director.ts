@@ -29,6 +29,18 @@ export class Take {
         });
     }
 
+    /** Waits for something outside the script, such as the reader scrolling on. */
+    until(ready: () => boolean) {
+        return new Promise<void>((resolve) => {
+            const stop = this.loop(() => {
+                if (!ready()) return;
+                // The loop books its next frame after this tick, so stop after that.
+                queueMicrotask(() => stop());
+                resolve();
+            });
+        });
+    }
+
     /** Runs on every frame until stopped. */
     loop(tick: () => void) {
         let frame = 0;

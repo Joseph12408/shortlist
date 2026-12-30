@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
     title: "Features | Shortlist",
-    description: "Watch one resume go from upload to score to ready to send, with a cover letter to match.",
+    description: "See Shortlist's resume score, one-click optimizer and cover letter writer at work on one resume.",
 };
 
 export default function FeaturesPage() {
@@ -22,10 +22,10 @@ export default function FeaturesPage() {
         <div className="home-soft flex min-h-screen flex-col font-sans">
             <SmoothScroll />
             <main className="flex-1">
-                <Reveal className="mx-auto max-w-3xl px-5 pb-8 pt-16 text-center md:pb-14 md:pt-28">
-                    <h1 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-6xl">See how Shortlist works</h1>
-                    <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:mt-6 md:text-xl">
-                        Follow one resume from upload to ready to send.
+                <Reveal className="mx-auto max-w-3xl px-5 pb-6 pt-14 text-center md:pb-8 md:pt-20">
+                    <h1 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-6xl">A score, a rewrite and a cover letter</h1>
+                    <p className="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-muted-foreground md:mt-6 md:text-xl">
+                        Shortlist does all three from one resume. Scroll to see each one at work.
                     </p>
                 </Reveal>
 
@@ -34,9 +34,9 @@ export default function FeaturesPage() {
                 <section className="border-t px-5 py-16 text-center md:py-28">
                     <Reveal>
                         <h2 className="font-heading text-[1.625rem] font-semibold leading-[1.06] tracking-tight text-balance md:text-[3.125rem]">
-                            Now try it with yours
+                            Put them to work on yours
                         </h2>
-                        <p className="mt-3 text-[0.9375rem] text-muted-foreground md:mt-5 md:text-lg">Your first score is free, and you don&apos;t need a card.</p>
+                        <p className="mt-3 text-[0.9375rem] text-muted-foreground md:mt-5 md:text-lg">The resume score is free, and you don&apos;t need a card.</p>
                         <div className="mt-7 flex flex-wrap justify-center gap-3 md:mt-9">
                             <Button size="lg" className="h-12 px-6 text-base" asChild>
                                 <Link href="/analysis">Score my resume</Link>

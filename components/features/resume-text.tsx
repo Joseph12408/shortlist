@@ -2,12 +2,9 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SETTLE, textIn, textOut } from "@/components/landing/motion";
+import { SETTLE } from "@/components/landing/motion";
 import { Melt } from "@/components/landing/reveal";
-import { cn } from "@/lib/utils";
-import { CONTACT, JOBS, LETTER, NAME, PARTS, SCHOOL, type PartId } from "./sample-resume";
-
-const SHEET = "bg-white text-[#1b2030] shadow-[0_24px_50px_-26px_rgba(20,28,70,0.45)] ring-1 ring-black/[0.08] [container-type:inline-size]";
+import { CONTACT, JOBS, NAME, PARTS, SCHOOL, type PartId } from "./sample-resume";
 
 /**
  * Melts one version of a line into the other, and eases to the new height when
@@ -39,8 +36,8 @@ function Rewrite({ done, delay, before, after }: { done: boolean; delay: number;
     );
 }
 
-/** The resume, sized from its own width like a real page. */
-export function ResumeSheet({ fixed, partRef }: { fixed: PartId[]; partRef: (id: PartId, el: HTMLElement | null) => void }) {
+/** The resume's text, sized from the width of the page it is on. */
+export function ResumeText({ fixed, partRef }: { fixed: PartId[]; partRef: (id: PartId, el: HTMLElement | null) => void }) {
     const part = (id: PartId, children: ReactNode) => (
         <div ref={(el) => partRef(id, el)} data-part={id}>
             {children}
@@ -58,10 +55,9 @@ export function ResumeSheet({ fixed, partRef }: { fixed: PartId[]; partRef: (id:
         ));
 
     return (
-        <div className={cn(SHEET, "rounded-md")}>
-            <div className="aspect-[8.5/11] min-h-full px-[7cqw] py-[6.5cqw] text-[3.1cqw] leading-[1.45] max-lg:aspect-auto lg:text-[2.3cqw]">
+            <div className="px-[7cqw] py-[6cqw] text-[3.2cqw] leading-[1.45] lg:text-[2.6cqw]">
                 <p className="text-center font-heading text-[2.2em] font-bold leading-tight">{NAME}</p>
-                <p className="mt-[0.4em] text-center text-[0.86em] text-[#525a70]">{CONTACT.join("  |  ")}</p>
+                <p className="mt-[0.4em] text-center text-[0.86em] text-[#525a70] lg:whitespace-nowrap lg:text-[0.76em]">{CONTACT.join("  |  ")}</p>
 
                 <Heading>Summary</Heading>
                 {part("summary", swap("summary", PARTS.summary.before, PARTS.summary.after))}
@@ -87,7 +83,6 @@ export function ResumeSheet({ fixed, partRef }: { fixed: PartId[]; partRef: (id:
                 <Heading>Education</Heading>
                 <Row left={`${SCHOOL.degree} ${SCHOOL.fieldOfStudy}, ${SCHOOL.institution}`} right={SCHOOL.endDate} />
             </div>
-        </div>
     );
 }
 
@@ -106,41 +101,3 @@ function Heading({ children }: { children: ReactNode }) {
     );
 }
 
-/** The cover letter. Each line follows the one above it. */
-export function LetterPage({ shown, still }: { shown: boolean; still: boolean }) {
-    let next = 0;
-    const line = () => {
-        const i = next++;
-        return {
-            initial: false as const,
-            animate: { opacity: shown ? 1 : 0, y: shown ? 0 : 14 },
-            transition: still ? { duration: 0 } : shown ? { ...textIn, delay: 0.45 + i * 0.13 } : textOut,
-        };
-    };
-
-    return (
-        <div className={cn(SHEET, "rounded-md")}>
-            <div className="px-[9cqw] py-[7cqw] font-serif text-[3.1cqw] leading-[1.55] text-slate-800 lg:min-h-[120cqw] lg:text-[2.55cqw]">
-                <motion.p {...line()} className="border-b-2 border-slate-800 pb-[0.6em] text-center text-[1.7em] font-bold uppercase tracking-widest text-slate-900">
-                    {NAME}
-                </motion.p>
-                <motion.p {...line()} className="mt-[1.6em] font-bold text-slate-900">
-                    RE: {LETTER.jobTitle} Application
-                </motion.p>
-                <div className="mt-[1em] space-y-[0.9em]">
-                    <motion.p {...line()}>Dear {LETTER.company} team,</motion.p>
-                    {LETTER.paragraphs.map((text) => (
-                        <motion.p key={text} {...line()}>
-                            {text}
-                        </motion.p>
-                    ))}
-                    <motion.p {...line()}>
-                        Sincerely,
-                        <br />
-                        {NAME}
-                    </motion.p>
-                </div>
-            </div>
-        </div>
-    );
-}

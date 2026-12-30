@@ -8,7 +8,7 @@ import { CardLabel, GlassCard, PaperLayer, useStage } from "./scroll-stage";
  * Same script stack as the builder's letter template. Those fonts only exist
  * on some computers, so Damion, the nearest web font, covers the rest.
  */
-const SCRIPT = '"Brush Script MT", "Segoe Script", "Damion", cursive';
+export const SCRIPT = '"Brush Script MT", "Segoe Script", "Damion", cursive';
 
 /**
  * The letter, starting from a blank page. Layout follows

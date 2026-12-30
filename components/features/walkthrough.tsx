@@ -1,38 +1,43 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { textIn, textOut } from "@/components/landing/motion";
 import type { SampleScore } from "@/components/landing/score-parts";
 import { usePrefersReducedMotion } from "@/components/landing/scroll-stage";
 import { cn } from "@/lib/utils";
-import { DemoWindow } from "./demo-window";
+import { DemoStage } from "./demo-stage";
 
-const STEPS = [
+const FEATURES = [
     {
-        id: "score",
-        label: "Score",
-        title: "Drop in your resume, get a score",
-        text: "Shortlist reads it and marks it out of 100 across five areas. Your score and top fixes are free.",
+        id: "resume-score",
+        label: "Resume score",
+        title: "A resume score that shows its work",
+        text: "Every upload is marked out of 100 across five areas, so you can see what's strong and what's holding you back. Free.",
     },
     {
-        id: "optimize",
-        label: "Optimize",
-        title: "Fix it in one click",
-        text: "Vague lines become clear ones. It works from what you wrote and is told never to invent numbers or skills. Part of Pro.",
+        id: "optimizer",
+        label: "Optimizer",
+        title: "An optimizer that rewrites the weak parts",
+        text: "One click sharpens your summary, bullets and skills. It's told to stick to your facts, and every line stays editable. Pro.",
     },
     {
-        id: "cover-letter",
-        label: "Cover letter",
-        title: "Send it with a cover letter",
-        text: "Add the job title and company, and the draft comes from your own experience. Change any line you like. Part of Pro.",
+        id: "cover-letters",
+        label: "Cover letters",
+        title: "A cover letter writer that knows your resume",
+        text: "Give it the job title and company, and it drafts a letter from your real experience, ready to edit and download. Pro.",
     },
 ];
 
-/** Screens of scrolling each step gets. Long enough for its animation to play. */
-const SCREENS_PER_STEP = 1.6;
+/** Screens of scrolling each feature gets. Long enough for its demo to play. */
+const SCREENS = [1.5, 2.2, 1.7];
+const TOTAL = SCREENS.reduce((sum, n) => sum + n, 0);
+/** Where each feature starts, in screens. */
+const STARTS = SCREENS.map((_, i) => SCREENS.slice(0, i).reduce((sum, n) => sum + n, 0));
+/** How far into the optimizer the second half of the page gets fixed. */
+const HALFWAY = STARTS[1] + SCREENS[1] * 0.45;
 
-/** One pinned demo that moves on a step at a time as the reader scrolls. */
+/** One pinned demo that shows a feature at a time as the reader scrolls. */
 export function Walkthrough({ scores }: { scores: SampleScore[] }) {
     return usePrefersReducedMotion() ? <StillWalkthrough scores={scores} /> : <PinnedWalkthrough scores={scores} />;
 }
@@ -40,53 +45,59 @@ export function Walkthrough({ scores }: { scores: SampleScore[] }) {
 function PinnedWalkthrough({ scores }: { scores: SampleScore[] }) {
     const ref = useRef<HTMLElement>(null);
     const [active, setActive] = useState(0);
+    const [further, setFurther] = useState(false);
     const [entered, setEntered] = useState(false);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
     const { scrollYProgress: arrival } = useScroll({ target: ref, offset: ["start end", "start start"] });
+    // The stage rises into place with the scroll as the section arrives.
+    const rise = useTransform(arrival, [0.35, 1], [70, 0]);
+    const grow = useTransform(arrival, [0.35, 1], [0.94, 1]);
 
-    useMotionValueEvent(arrival, "change", (q) => setEntered(q > 0.72));
-    useMotionValueEvent(scrollYProgress, "change", (p) => setActive(Math.min(STEPS.length - 1, Math.max(0, Math.floor(p * STEPS.length)))));
+    useMotionValueEvent(arrival, "change", (q) => setEntered(q > 0.8));
+    useMotionValueEvent(scrollYProgress, "change", (p) => {
+        const at = p * TOTAL;
+        setActive(Math.max(0, STARTS.findLastIndex((start) => at >= start)));
+        setFurther(at >= HALFWAY);
+    });
 
     return (
-        <section ref={ref} aria-label="How Shortlist works, step by step" className="relative" style={{ height: `${STEPS.length * SCREENS_PER_STEP * 100 + 100}vh` }}>
-            {STEPS.map((step, i) => (
+        <section ref={ref} aria-label="Shortlist's features" className="relative" style={{ height: `${TOTAL * 100 + 100}vh` }}>
+            {FEATURES.map((feature, i) => (
                 <span
-                    key={step.id}
-                    id={step.id}
+                    key={feature.id}
+                    id={feature.id}
                     aria-hidden
                     className="absolute"
-                    // Steps change at even points along the pinned stretch; land just inside.
-                    style={{ top: `${i * SCREENS_PER_STEP * 100 + 8}vh` }}
+                    // A nudge past the boundary so a link lands inside its feature.
+                    style={{ top: `${STARTS[i] * 100 + 8}vh` }}
                 />
             ))}
-            <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col overflow-hidden">
-                <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-4 pb-5 pt-5 sm:px-8 lg:px-10 lg:pb-9 lg:pt-8">
-                    <div className="flex flex-col-reverse gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-                        <div className="grid">
-                            {STEPS.map((step, i) => (
-                                <StepText key={step.id} step={step} offset={i - active} />
-                            ))}
-                        </div>
-                        <StepLinks active={active} />
+            <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
+                <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-4 pb-5 pt-3 sm:px-8 lg:px-10 lg:pb-8 lg:pt-5">
+                    <FeatureLinks active={active} />
+                    <div className="mt-2 grid text-center lg:mt-3">
+                        {FEATURES.map((feature, i) => (
+                            <FeatureText key={feature.id} feature={feature} offset={i - active} />
+                        ))}
                     </div>
-                    <div className="mt-4 min-h-0 flex-1 lg:mt-7 lg:max-h-[42rem]">
-                        <DemoWindow step={entered ? active : -1} still={false} scores={scores} />
-                    </div>
+                    <motion.div style={{ y: rise, scale: grow }} className="mt-5 min-h-0 flex-1 lg:mt-7">
+                        <DemoStage step={entered ? active : -1} further={further} still={false} scores={scores} />
+                    </motion.div>
                 </div>
             </div>
         </section>
     );
 }
 
-/** Reduced motion: every step in normal flow, each already finished. */
+/** Reduced motion: every feature in normal flow, each already finished. */
 function StillWalkthrough({ scores }: { scores: SampleScore[] }) {
     return (
-        <section aria-label="How Shortlist works, step by step" className="mx-auto max-w-[1200px] space-y-16 px-4 py-10 sm:px-8 lg:space-y-24 lg:px-10">
-            {STEPS.map((step, i) => (
-                <div key={step.id} id={step.id} className="scroll-mt-24">
-                    <Words step={step} />
-                    <div className="mt-6 h-[36rem]">
-                        <DemoWindow step={i} still scores={scores} />
+        <section aria-label="Shortlist's features" className="mx-auto max-w-[1200px] space-y-16 px-4 py-10 sm:px-8 lg:space-y-24 lg:px-10">
+            {FEATURES.map((feature, i) => (
+                <div key={feature.id} id={feature.id} className="scroll-mt-24 text-center">
+                    <Words feature={feature} />
+                    <div className="mt-8 h-[38rem] text-left">
+                        <DemoStage step={i} further still scores={scores} />
                     </div>
                 </div>
             ))}
@@ -94,19 +105,19 @@ function StillWalkthrough({ scores }: { scores: SampleScore[] }) {
     );
 }
 
-type Step = (typeof STEPS)[number];
+type Feature = (typeof FEATURES)[number];
 
-function Words({ step }: { step: Step }) {
+function Words({ feature }: { feature: Feature }) {
     return (
         <>
-            <h2 className="font-heading text-[1.5625rem] font-semibold leading-[1.12] tracking-tight text-balance md:text-4xl lg:text-[2.625rem]">{step.title}</h2>
-            <p className="mt-2 max-w-2xl text-balance text-[0.9375rem] leading-normal text-muted-foreground lg:mt-3 lg:text-[1.0625rem]">{step.text}</p>
+            <h2 className="font-heading text-[1.5625rem] font-semibold leading-[1.12] tracking-tight text-balance md:text-4xl lg:text-[2.5rem]">{feature.title}</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-balance text-[0.9375rem] leading-normal text-muted-foreground lg:mt-3 lg:text-[1.0625rem]">{feature.text}</p>
         </>
     );
 }
 
 /** Waits below, shows, then leaves upwards, the way the reader is scrolling. */
-function StepText({ step, offset }: { step: Step; offset: number }) {
+function FeatureText({ feature, offset }: { feature: Feature; offset: number }) {
     const shown = offset === 0;
     return (
         <motion.div
@@ -115,30 +126,29 @@ function StepText({ step, offset }: { step: Step; offset: number }) {
             animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : offset > 0 ? 28 : -22 }}
             transition={shown ? { ...textIn, delay: 0.16 } : textOut}
         >
-            <Words step={step} />
+            <Words feature={feature} />
         </motion.div>
     );
 }
 
-function StepLinks({ active }: { active: number }) {
+function FeatureLinks({ active }: { active: number }) {
     return (
-        <nav aria-label="Steps" className="shrink-0">
-            <ol className="flex gap-5 lg:gap-6">
-                {STEPS.map((step, i) => (
-                    <li key={step.id}>
+        <nav aria-label="Features" className="shrink-0">
+            <ul className="flex justify-center gap-6 lg:gap-8">
+                {FEATURES.map((feature, i) => (
+                    <li key={feature.id}>
                         <a
-                            href={`#${step.id}`}
-                            aria-current={i === active ? "step" : undefined}
+                            href={`#${feature.id}`}
+                            aria-current={i === active ? "true" : undefined}
                             className={cn(
-                                "relative flex min-h-11 items-center gap-1.5 rounded text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                                "relative flex min-h-11 items-center rounded text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                                 i === active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                             )}
                         >
-                            <span className={cn("tabular-nums transition-colors duration-500", i === active && "text-primary")}>{i + 1}</span>
-                            {step.label}
+                            {feature.label}
                             {i === active && (
                                 <motion.span
-                                    layoutId="step-line"
+                                    layoutId="feature-line"
                                     className="absolute inset-x-0 bottom-1.5 h-0.5 rounded-full bg-primary"
                                     transition={{ type: "spring", visualDuration: 0.6, bounce: 0.12 }}
                                 />
@@ -146,7 +156,7 @@ function StepLinks({ active }: { active: number }) {
                         </a>
                     </li>
                 ))}
-            </ol>
+            </ul>
         </nav>
     );
 }

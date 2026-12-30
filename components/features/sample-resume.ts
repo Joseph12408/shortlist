@@ -30,12 +30,12 @@ export const PARTS = {
     firstJob: {
         before: [
             "Was responsible for the payments service in Python, which does 3M requests a day",
-            "Worked on API speed with Redis caching and got latency down 62%",
+            "Worked on Redis caching and API latency went down 62%",
             "Helped the team deliver the move of 11 services over to Kubernetes",
             "Did a lot of testing, so coverage went from 48% to 91%",
         ],
         after: [
-            "Managed the Python payments service, handling 3M requests a day",
+            "Managed the Python payments service at 3M requests a day",
             "Cut API latency 62% by adding Redis caching",
             "Delivered the move of 11 services to Kubernetes with the team",
             "Increased test coverage from 48% to 91%",
