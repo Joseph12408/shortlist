@@ -5,7 +5,7 @@ import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 
 /**
- * Makes the wheel glide instead of jump, on this page only. Touch scrolling is
+ * Makes the wheel glide instead of jump, on the pages that include it. Touch scrolling is
  * left alone. Does nothing for people who prefer reduced motion.
  */
 export function SmoothScroll() {
@@ -37,7 +37,7 @@ export function SmoothScroll() {
             const target = id && document.getElementById(id);
             if (!target) return;
             e.preventDefault(); // Next's Link leaves prevented clicks alone.
-            window.history.pushState(null, "", `/#${id}`);
+            window.history.pushState(null, "", `${window.location.pathname}#${id}`);
             const go = () => {
                 if (lenis) lenis.scrollTo(target, { duration: 1.6 });
                 else target.scrollIntoView({ behavior: "smooth" });

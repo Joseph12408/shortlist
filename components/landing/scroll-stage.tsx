@@ -68,7 +68,7 @@ export function useGlide(target: number, transition: Transition): MotionValue<nu
 const noBlink = () => {};
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
-function usePrefersReducedMotion() {
+export function usePrefersReducedMotion() {
     return useSyncExternalStore(
         (notify) => {
             const mq = window.matchMedia(reducedQuery);
@@ -251,6 +251,12 @@ function CardStep({ index, children }: { index: number; children: ReactNode }) {
     return <CardStepContext.Provider value={index}>{children}</CardStepContext.Provider>;
 }
 
+/** The glass itself, shared with the features page. */
+export const GLASS = cn(
+    "absolute z-20 rounded-[10px] border border-white/80 bg-white/[0.5] bg-[linear-gradient(155deg,rgba(255,255,255,0.5),rgba(255,255,255,0)_50%)] p-3 text-slate-900 lg:p-3.5",
+    "shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(40,52,110,0.12),0_2px_6px_rgba(40,52,110,0.08),0_20px_44px_-14px_rgba(40,52,110,0.34)] backdrop-blur-[4px] backdrop-saturate-150",
+);
+
 /**
  * See-through white glass floating over the paper: what is behind it shows
  * through softly blurred. The outline and shadow keep its edge on a white page.
@@ -275,8 +281,7 @@ export function GlassCard({
     return (
         <motion.div
             className={cn(
-                "absolute z-20 rounded-[10px] border border-white/80 bg-white/[0.5] bg-[linear-gradient(155deg,rgba(255,255,255,0.5),rgba(255,255,255,0)_50%)] p-3 text-slate-900 lg:p-3.5",
-                "shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(40,52,110,0.12),0_2px_6px_rgba(40,52,110,0.08),0_20px_44px_-14px_rgba(40,52,110,0.34)] backdrop-blur-[4px] backdrop-saturate-150",
+                GLASS,
                 !entering && "pointer-events-none",
                 className
             )}
