@@ -87,7 +87,7 @@ export function Header() {
                 <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium">
                     {/* Links shown ONLY when signed OUT */}
                     <SignedOut>
-                        <NavLink href="/#features">Features</NavLink>
+                        <NavLink href="/features">Features</NavLink>
                         <NavLink href="/pricing">Pricing</NavLink>
                         <NavLink href="/#faq">FAQ</NavLink>
                         <NavLink href="/contact">Contact</NavLink>
@@ -175,7 +175,7 @@ function MobileNav() {
 
                     <nav className="flex flex-col gap-1">
                         <SignedOut>
-                            <MobileNavLink href="/#features" onNavigate={close}>Features</MobileNavLink>
+                            <MobileNavLink href="/features" onNavigate={close}>Features</MobileNavLink>
                             <MobileNavLink href="/pricing" onNavigate={close}>Pricing</MobileNavLink>
                             <MobileNavLink href="/#faq" onNavigate={close}>FAQ</MobileNavLink>
                             <MobileNavLink href="/contact" onNavigate={close}>Contact</MobileNavLink>

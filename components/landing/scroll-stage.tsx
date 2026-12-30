@@ -68,7 +68,7 @@ export function useGlide(target: number, transition: Transition): MotionValue<nu
 const noBlink = () => {};
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
-function usePrefersReducedMotion() {
+export function usePrefersReducedMotion() {
     return useSyncExternalStore(
         (notify) => {
             const mq = window.matchMedia(reducedQuery);
