@@ -1,10 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, motionValue, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SETTLE } from "@/components/landing/motion";
 import { Melt } from "@/components/landing/reveal";
-import { CONTACT, JOBS, NAME, PARTS, SCHOOL, type PartId } from "./sample-resume";
+import { cn } from "@/lib/utils";
+import { CONTACT, FIXES, JOBS, NAME, PARTS, SCHOOL, type PartId } from "./sample-resume";
 
 /**
  * Melts one version of a line into the other, and eases to the new height when
@@ -36,11 +37,48 @@ function Rewrite({ done, delay, before, after }: { done: boolean; delay: number;
     );
 }
 
+/** How far each part's frame has been drawn, from 0 to 1, and how visible it is. */
+export type Frames = Record<PartId, { drawn: MotionValue<number>; opacity: MotionValue<number> }>;
+
+export const createFrames = () =>
+    Object.fromEntries(FIXES.map((f) => [f.id, { drawn: motionValue(0), opacity: motionValue(0) }])) as Frames;
+
+/** Space between a part and the frame around it, in pixels. */
+export const FRAME_GAP = { x: 9, y: 6 };
+
+/** Drawn from the top left corner by a cursor, which demo-stage.tsx keeps on the bottom right one. */
+function Frame({ id, frame, done, accent }: { id: PartId; frame: Frames[PartId]; done: boolean; accent: boolean }) {
+    const fix = FIXES.find((f) => f.id === id)!;
+    const width = useTransform(frame.drawn, (d) => `calc((100% + ${FRAME_GAP.x * 2}px) * ${d})`);
+    const height = useTransform(frame.drawn, (d) => `calc((100% + ${FRAME_GAP.y * 2}px) * ${d})`);
+    const label = useTransform(frame.drawn, [0.75, 1], [0, 1]);
+    const line = accent ? "border-primary" : "border-slate-900";
+
+    return (
+        <motion.div
+            style={{ width, height, opacity: frame.opacity, left: -FRAME_GAP.x, top: -FRAME_GAP.y }}
+            className={cn("pointer-events-none absolute z-10 border-[1.5px]", line, accent ? "bg-primary/[0.04]" : "bg-slate-900/[0.03]")}
+        >
+            {["-left-1 -top-1", "-right-1 -top-1", "-bottom-1 -left-1", "-bottom-1 -right-1"].map((corner) => (
+                <span key={corner} className={cn("absolute size-[7px] border-[1.5px] bg-white", corner, line)} />
+            ))}
+            <motion.span
+                style={{ opacity: label }}
+                className={cn("absolute bottom-full right-0 mb-1.5 whitespace-nowrap rounded px-1.5 py-0.5 text-[0.6875rem] font-medium leading-normal text-white", accent ? "bg-primary" : "bg-slate-900")}
+            >
+                <Melt second={done} first={fix.problem} last={fix.fixed} className="justify-items-center" />
+            </motion.span>
+        </motion.div>
+    );
+}
+
 /** The resume's text, sized from the width of the page it is on. */
-export function ResumeText({ fixed, partRef }: { fixed: PartId[]; partRef: (id: PartId, el: HTMLElement | null) => void }) {
+export function ResumeText({ fixed, frames, partRef }: { fixed: PartId[]; frames: Frames; partRef: (id: PartId, el: HTMLElement | null) => void }) {
     const part = (id: PartId, children: ReactNode) => (
-        <div ref={(el) => partRef(id, el)} data-part={id}>
+        <div ref={(el) => partRef(id, el)} className="relative">
             {children}
+            {/* The first cursor takes the odd parts, the second the even ones. */}
+            <Frame id={id} frame={frames[id]} done={fixed.includes(id)} accent={FIXES.findIndex((f) => f.id === id) % 2 === 0} />
         </div>
     );
     const swap = (id: PartId, before: ReactNode, after: ReactNode, delay = 0) => (

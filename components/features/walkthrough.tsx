@@ -1,12 +1,12 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { textIn, textOut } from "@/components/landing/motion";
 import type { SampleScore } from "@/components/landing/score-parts";
 import { usePrefersReducedMotion } from "@/components/landing/scroll-stage";
 import { cn } from "@/lib/utils";
-import { DemoStage } from "./demo-stage";
+import { DemoStage, type Camera } from "./demo-stage";
 
 const FEATURES = [
     {
@@ -30,12 +30,31 @@ const FEATURES = [
 ];
 
 /** Screens of scrolling each feature gets. Long enough for its demo to play. */
-const SCREENS = [1.5, 2.2, 1.7];
+const SCREENS = [1.5, 1.9, 1.6];
 const TOTAL = SCREENS.reduce((sum, n) => sum + n, 0);
 /** Where each feature starts, in screens. */
 const STARTS = SCREENS.map((_, i) => SCREENS.slice(0, i).reduce((sum, n) => sum + n, 0));
-/** How far into the optimizer the second half of the page gets fixed. */
-const HALFWAY = STARTS[1] + SCREENS[1] * 0.45;
+
+/** How far the camera zooms before the point it watches sits dead centre. */
+const CENTRED_AT = 1.5;
+
+/** A camera, and the styles that make the element it films move under it. */
+function useCamera() {
+    const frame = useRef<HTMLDivElement>(null);
+    const zoom = useMotionValue(1);
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+    // Slides the watched point towards the middle as the camera closes in, and
+    // leaves everything exactly where it was at a zoom of 1.
+    const shift = (point: number, z: number, size: number) => {
+        const centring = Math.min(1, (z - 1) / (CENTRED_AT - 1));
+        return point + (size / 2 - point) * centring - point * z;
+    };
+    const left = useTransform([x, zoom], ([p, z]: number[]) => shift(p, z, frame.current?.offsetWidth ?? 0));
+    const top = useTransform([y, zoom], ([p, z]: number[]) => shift(p, z, frame.current?.offsetHeight ?? 0));
+    const [camera] = useState<Camera>(() => ({ frame, zoom, x, y }));
+    return { camera, frame, film: { x: left, y: top, scale: zoom, transformOrigin: "0 0" } };
+}
 
 /** One pinned demo that shows a feature at a time as the reader scrolls. */
 export function Walkthrough({ scores }: { scores: SampleScore[] }) {
@@ -45,8 +64,8 @@ export function Walkthrough({ scores }: { scores: SampleScore[] }) {
 function PinnedWalkthrough({ scores }: { scores: SampleScore[] }) {
     const ref = useRef<HTMLElement>(null);
     const [active, setActive] = useState(0);
-    const [further, setFurther] = useState(false);
     const [entered, setEntered] = useState(false);
+    const { camera, frame, film } = useCamera();
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
     const { scrollYProgress: arrival } = useScroll({ target: ref, offset: ["start end", "start start"] });
     // The stage rises into place with the scroll as the section arrives.
@@ -57,7 +76,6 @@ function PinnedWalkthrough({ scores }: { scores: SampleScore[] }) {
     useMotionValueEvent(scrollYProgress, "change", (p) => {
         const at = p * TOTAL;
         setActive(Math.max(0, STARTS.findLastIndex((start) => at >= start)));
-        setFurther(at >= HALFWAY);
     });
 
     return (
@@ -73,17 +91,19 @@ function PinnedWalkthrough({ scores }: { scores: SampleScore[] }) {
                 />
             ))}
             <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
-                <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-4 pb-5 pt-3 sm:px-8 lg:px-10 lg:pb-8 lg:pt-5">
-                    <FeatureLinks active={active} />
-                    <div className="mt-2 grid text-center lg:mt-3">
-                        {FEATURES.map((feature, i) => (
-                            <FeatureText key={feature.id} feature={feature} offset={i - active} />
-                        ))}
+                <motion.div ref={frame} style={film} className="h-full">
+                    <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-4 pb-5 pt-3 sm:px-8 lg:px-10 lg:pb-8 lg:pt-5">
+                        <FeatureLinks active={active} />
+                        <div className="mt-2 grid text-center lg:mt-3">
+                            {FEATURES.map((feature, i) => (
+                                <FeatureText key={feature.id} feature={feature} offset={i - active} />
+                            ))}
+                        </div>
+                        <motion.div style={{ y: rise, scale: grow }} className="mt-5 min-h-0 flex-1 lg:mt-7">
+                            <DemoStage step={entered ? active : -1} camera={camera} still={false} scores={scores} />
+                        </motion.div>
                     </div>
-                    <motion.div style={{ y: rise, scale: grow }} className="mt-5 min-h-0 flex-1 lg:mt-7">
-                        <DemoStage step={entered ? active : -1} further={further} still={false} scores={scores} />
-                    </motion.div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );
@@ -91,13 +111,14 @@ function PinnedWalkthrough({ scores }: { scores: SampleScore[] }) {
 
 /** Reduced motion: every feature in normal flow, each already finished. */
 function StillWalkthrough({ scores }: { scores: SampleScore[] }) {
+    const { camera } = useCamera();
     return (
         <section aria-label="Shortlist's features" className="mx-auto max-w-[1200px] space-y-16 px-4 py-10 sm:px-8 lg:space-y-24 lg:px-10">
             {FEATURES.map((feature, i) => (
                 <div key={feature.id} id={feature.id} className="scroll-mt-24 text-center">
                     <Words feature={feature} />
                     <div className="mt-8 h-[38rem] text-left">
-                        <DemoStage step={i} further still scores={scores} />
+                        <DemoStage step={i} camera={camera} still scores={scores} />
                     </div>
                 </div>
             ))}
