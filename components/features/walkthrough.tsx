@@ -30,7 +30,7 @@ const FEATURES = [
 ];
 
 /** Screens of scrolling each feature gets. Long enough for its demo to play. */
-const SCREENS = [1.5, 1.9, 1.6];
+const SCREENS = [1.5, 2.2, 1.6];
 const TOTAL = SCREENS.reduce((sum, n) => sum + n, 0);
 /** Where each feature starts, in screens. */
 const STARTS = SCREENS.map((_, i) => SCREENS.slice(0, i).reduce((sum, n) => sum + n, 0));

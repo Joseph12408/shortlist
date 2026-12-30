@@ -182,7 +182,7 @@ export function DemoStage({ step, camera, still, scores }: { step: number; camer
         /** Eases the camera back until the whole section shows. */
         const zoomOut = (seconds: number) => take.to(camera.zoom, 1, { duration: seconds, ease: [0.5, 0, 0.1, 1] });
 
-        /** One helper frames a part, which rewrites itself, and moves straight on. */
+        /** One helper frames a part, which rewrites itself. */
         const fix = async (helper: Cursor, id: PartId) => {
             const from = { x: helper.x.get(), y: helper.y.get() };
             const travel = motionValue(0);
@@ -200,18 +200,19 @@ export function DemoStage({ step, camera, still, scores }: { step: number; camer
 
             drawn.jump(0);
             opacity.jump(0);
-            await take.to(travel, 1, move(0.5));
+            await take.to(travel, 1, move(0.85));
             take.cue(() => opacity.jump(1));
-            await take.to(drawn, 1, move(0.45));
+            await take.to(drawn, 1, move(0.75));
+            // A moment to read what is wrong before it changes.
+            await take.wait(0.45);
             take.cue(() => {
                 done.current += 1;
                 setFixed((ids) => ALL.filter((f) => f === id || ids.includes(f)));
-                take.to(score, scores[done.current].overall, { duration: 0.6, ease: SETTLE });
+                take.to(score, scores[done.current].overall, { duration: 0.9, ease: SETTLE });
             });
-            await take.wait(0.18);
+            await take.wait(1.1);
             stop();
-            // The frame lingers over the new text while its cursor is already off.
-            take.to(opacity, 0, { ...fade(0.4), delay: 0.5 });
+            take.to(opacity, 0, fade(0.35));
         };
 
         const optimize = async () => {
@@ -259,7 +260,7 @@ export function DemoStage({ step, camera, still, scores }: { step: number; camer
                 h.y.jump(press.y);
                 take.to(h.opacity, 1, fade(0.2));
             });
-            const slide = (ids: PartId[]) => take.to(pan, panFor(ids), { duration: 0.8, ease: MELT });
+            const slide = (ids: PartId[]) => take.to(pan, panFor(ids), { duration: 1, ease: MELT });
             slide(ALL.slice(0, 2));
             const work = async (helper: Cursor, [first, second]: PartId[], leads: boolean) => {
                 await fix(helper, first);
@@ -269,7 +270,7 @@ export function DemoStage({ step, camera, still, scores }: { step: number; camer
                 take.to(helper.y, helper.y.get() + 50, move(0.8));
                 take.to(helper.opacity, 0, fade(0.4));
             };
-            await Promise.all([work(one, [ALL[0], ALL[2]], true), take.wait(0.22).then(() => work(two, [ALL[1], ALL[3]], false))]);
+            await Promise.all([work(one, [ALL[0], ALL[2]], true), take.wait(0.5).then(() => work(two, [ALL[1], ALL[3]], false))]);
 
             take.cue(() => setStage("optimized"));
             await take.wait(0.7);
