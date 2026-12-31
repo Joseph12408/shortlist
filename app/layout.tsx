@@ -5,6 +5,7 @@ import { ClerkProvider } from '@clerk/nextjs'
 import { SubscriptionProvider } from "@/components/providers/subscription-provider";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { StoreSyncProvider } from "@/components/providers/store-sync-provider";
+import { AnalyticsIdentify } from "@/components/providers/analytics-identify";
 import { Toaster } from "@/components/ui/toaster";
 import Script from "next/script";
 
@@ -42,6 +43,7 @@ export default function RootLayout({
             "--font-outfit": "'Outfit', sans-serif"
           }}
         >
+          <AnalyticsIdentify />
           <ConvexClientProvider>
             <StoreSyncProvider>
               <SubscriptionProvider>

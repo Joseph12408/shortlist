@@ -8,6 +8,7 @@ import { convex } from '@/lib/convex';
 import { api } from '@/convex/_generated/api';
 import { toast } from '@/lib/toast';
 import { isResumeEmpty, deriveResumeTitle, isPlaceholderTitle, isCoverLetterEmpty, deriveCoverLetterTitle, toResumePayload, toCoverLetterPayload } from '@/lib/resume-utils';
+import { track } from "@/lib/analytics";
 
 export interface ResumeState {
     savedResumes: Resume[];
@@ -1094,6 +1095,7 @@ export const useResumeStore = create<ResumeState>()(
                                 body: data.content
                             }
                         }));
+                        track('cover_letter_generated');
                         await get().saveCurrentCoverLetter();
                     } else {
                         // data.error is already a user-safe message from the API route.

@@ -15,6 +15,7 @@ import { toast } from "@/lib/toast";
 import { ResumeForm } from "@/components/builder/resume-form";
 import { AIToolbar } from "@/components/builder/ai-toolbar";
 import { AILanding } from "@/components/builder/ai-landing";
+import { track } from "@/lib/analytics";
 
 
 const ResumePreview = dynamic(
@@ -113,6 +114,7 @@ function BuilderContent() {
             // with a watermark and a monthly cap. The server enforces both, so
             // we let the request through and handle a 402 if the cap is hit.
             if (viewMode === 'cover-letter' && !isPro) {
+                track('upgrade_clicked', { from: 'cover_letter_export' });
                 router.push('/pricing');
                 return;
             }
@@ -153,6 +155,9 @@ function BuilderContent() {
             const fileName = `${baseName.replace(/\s+/g, '-').toLowerCase()}.pdf`;
 
             const result = downloadBlob(blob, fileName);
+            if (!result.blocked) {
+                track('pdf_exported', { kind: viewMode === 'cover-letter' ? 'cover_letter' : 'resume', pro: isPro });
+            }
 
             if (result.blocked) {
                 toast.error('Your browser blocked the download. Allow pop-ups for this site and try again.');

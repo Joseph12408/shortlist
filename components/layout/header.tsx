@@ -7,6 +7,7 @@ import { Menu, Sparkles, UserCircle, Crown, LayoutDashboard, FileText, BarChart3
 import { SignInButton, SignUpButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs'
 import { useState } from "react";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
+import { track } from "@/lib/analytics";
 
 /**
  * Pro users see a small "Pro" tag next to their account; free users see
@@ -32,7 +33,7 @@ function PlanBadge() {
             size="sm"
             className="hidden md:flex gap-2 border-amber-500/50 text-amber-600 hover:text-amber-700 hover:bg-amber-50"
         >
-            <Link href="/pricing">
+            <Link href="/pricing" onClick={() => track("upgrade_clicked", { from: "header" })}>
                 <Crown className="w-4 h-4" />
                 Upgrade
             </Link>
@@ -55,7 +56,13 @@ function MobilePlanRow({ onNavigate }: { onNavigate: () => void }) {
 
     return (
         <Button asChild variant="outline" className="w-full gap-2 justify-center">
-            <Link href="/pricing" onClick={onNavigate}>
+            <Link
+                href="/pricing"
+                onClick={() => {
+                    track("upgrade_clicked", { from: "mobile_menu" });
+                    onNavigate();
+                }}
+            >
                 <Crown className="w-4 h-4 text-amber-500" />
                 Upgrade to Pro
             </Link>
